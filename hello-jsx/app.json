@@ -47,7 +47,7 @@
   },
   "i18n": {
     "en-US": {
-      "appName": "Empty"
+      "appName": "Hello JSX"
     }
   },
   "defaultLanguage": "en-US"

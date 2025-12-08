@@ -1,7 +1,7 @@
-import { getDeviceInfo } from '@zos/device';
 import * as hmUI from '@zos/ui';
 import hmUI__default from '@zos/ui';
 import { log, px as px$1 } from '@zos/utils';
+import { getDeviceInfo } from '@zos/device';
 
 const equalFn = (a, b) => a === b;
 const $PROXY = Symbol("solid-proxy");
@@ -29,7 +29,7 @@ function createRoot(fn, detachedOwner) {
   const listener = Listener,
     owner = Owner,
     unowned = fn.length === 0,
-    current = owner ,
+    current = detachedOwner === undefined ? owner : detachedOwner,
     root = unowned
       ? UNOWNED
       : {
@@ -47,22 +47,6 @@ function createRoot(fn, detachedOwner) {
     Listener = listener;
     Owner = owner;
   }
-}
-function createSignal(value, options) {
-  options = options ? Object.assign({}, signalOptions, options) : signalOptions;
-  const s = {
-    value,
-    observers: null,
-    observerSlots: null,
-    comparator: options.equals || undefined
-  };
-  const setter = value => {
-    if (typeof value === "function") {
-      value = value(s.value);
-    }
-    return writeSignal(s, value);
-  };
-  return [readSignal.bind(s), setter];
 }
 function createRenderEffect(fn, value, options) {
   const c = createComputation(fn, value, false, STALE);
@@ -702,101 +686,14 @@ function assert(success) {
   }
 }
 function reportError(extra, err) {
-  console.log("Reporting Error...");
-  let bg = hmUI__default.createWidget(hmUI__default.widget.FILL_RECT, {
-    x: 0,
-    y: 0,
-    w: px(480),
-    h: px(480),
-    color: 13654391
-  });
-  hmUI__default.createWidget(hmUI__default.widget.TEXT, {
-    x: px(0),
-    y: px(20),
-    w: px(480),
-    h: px(80),
-    text: "ERROR!",
-    text_size: px(60),
-    font: "fonts/UbuntuMono-Bold.ttf",
-    color: 16579836,
-    align_h: hmUI__default.align.CENTER_H,
-    align_v: hmUI__default.align.CENTER_V
-  });
-  let y = px(100);
-  y += showSubtitle(extra, y) + px(10);
-  y += showSubtitle("Error Name", y) + px(5);
-  y += showCode(err.name ?? "No Name Founded", y) + px(10);
-  y += showSubtitle("Error Message", y) + px(5);
-  y += showCode(err.message ?? "No Message Founded", y) + px(10);
-  y += showSubtitle("Error Stack", y) + px(5);
-  y += showCode(err.stack ?? "No Stack Founded", y) + px(10);
-  bg.setProperty(hmUI__default.prop.MORE, {
-    x: 0,
-    y: 0,
-    w: px(480),
-    h: y + px(200)
-  });
+  console.log("Reporting Error...", extra);
   throw err;
 }
 const px = (p) => Number(px$1(p));
-const SubTitleTextSize = px(36);
-const SubTitleTextWidth = px(400);
-function showSubtitle(text, offsetY) {
-  let { width, height } = hmUI__default.getTextLayout(text, {
-    text_size: px(42),
-    text_width: SubTitleTextWidth,
-    // font: "fonts/UbuntuMono-Regular.ttf",
-    wrapped: 1
-  });
-  hmUI__default.createWidget(hmUI__default.widget.TEXT, {
-    x: px(40),
-    y: offsetY,
-    w: px(400),
-    h: height,
-    text,
-    text_size: SubTitleTextSize,
-    text_style: hmUI__default.text_style.WRAP,
-    font: "fonts/UbuntuMono-Bold.ttf",
-    color: 16579836,
-    // align_h: hmUI.align.CENTER_H,
-    align_v: hmUI__default.align.BOTTOM
-  });
-  return height;
-}
-const CodeTextSize = px(30);
-const CodeTextWidth = px(370);
-function showCode(text, offsetY) {
-  let { width, height } = hmUI__default.getTextLayout(text, {
-    text_size: px(30),
-    text_width: CodeTextWidth,
-    // font: "fonts/UbuntuMono-Regular.ttf",
-    wrapped: 1
-  });
-  if (height < px(45))
-    height = px(45);
-  hmUI__default.createWidget(hmUI__default.widget.FILL_RECT, {
-    x: px(40),
-    y: offsetY,
-    w: px(400),
-    radius: px(8),
-    h: height,
-    color: 7284289
-  });
-  hmUI__default.createWidget(hmUI__default.widget.TEXT, {
-    x: px(55),
-    y: offsetY,
-    w: CodeTextWidth,
-    h: height,
-    text,
-    text_size: CodeTextSize,
-    text_style: hmUI__default.text_style.WRAP,
-    font: "fonts/UbuntuMono-Regular.ttf",
-    color: 15658734,
-    // align_h: hmUI.align.CENTER_H,
-    align_v: hmUI__default.align.CENTER_V
-  });
-  return height;
-}
+px(36);
+px(400);
+px(30);
+px(370);
 
 function min(a, b) {
   return a <= b ? a : b;
@@ -805,23 +702,23 @@ function max(a, b) {
   return a >= b ? a : b;
 }
 
-var __defProp$n = Object.defineProperty;
-var __defNormalProp$n = (obj, key, value) => key in obj ? __defProp$n(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$n = (obj, key, value) => __defNormalProp$n(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __defProp$r = Object.defineProperty;
+var __defNormalProp$r = (obj, key, value) => key in obj ? __defProp$r(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$r = (obj, key, value) => __defNormalProp$r(obj, typeof key !== "symbol" ? key + "" : key, value);
 class Constraints {
   constructor({ minHeight = 0, maxHeight = Number.POSITIVE_INFINITY, minWidth = 0, maxWidth = Number.POSITIVE_INFINITY }) {
-    __publicField$n(this, "minHeight");
-    __publicField$n(this, "maxHeight");
-    __publicField$n(this, "minWidth");
-    __publicField$n(this, "maxWidth");
+    __publicField$r(this, "minHeight");
+    __publicField$r(this, "maxHeight");
+    __publicField$r(this, "minWidth");
+    __publicField$r(this, "maxWidth");
     if (isNaN(minHeight ?? NaN))
       minHeight = 0;
     if (isNaN(minWidth ?? NaN))
       minWidth = 0;
     if (isNaN(maxHeight ?? NaN))
-      maxHeight = 0;
+      maxHeight = Number.POSITIVE_INFINITY;
     if (isNaN(maxWidth ?? NaN))
-      maxWidth = 0;
+      maxWidth = Number.POSITIVE_INFINITY;
     if (minHeight < 0)
       minHeight = 0;
     if (minWidth < 0)
@@ -848,6 +745,20 @@ class Constraints {
       maxWidth: size.w,
       minHeight: size.h,
       maxHeight: size.h
+    });
+  }
+  /**
+   * **在给定的方向上创建严格约束，其它方向保持宽松**
+   * @description 给定一个`Size`对象，返回一个`Constraints`对象，
+   * @param size
+   * @returns
+   */
+  static tightFor(size) {
+    return new Constraints({
+      minWidth: size.w ?? 0,
+      maxWidth: size.w ?? Number.POSITIVE_INFINITY,
+      minHeight: size.h ?? 0,
+      maxHeight: size.h ?? Number.POSITIVE_INFINITY
     });
   }
   static isValid(constraints) {
@@ -1104,8 +1015,8 @@ class Alignment {
    * @param y [-1.0,1.0] 当-1为最上 0为中 1为最下
    */
   constructor(x, y) {
-    __publicField$n(this, "_x", 0);
-    __publicField$n(this, "_y", 0);
+    __publicField$r(this, "_x", 0);
+    __publicField$r(this, "_y", 0);
     if (x) {
       this._x = min(max(x, -1), 1);
     }
@@ -1220,10 +1131,10 @@ var FlexFit;
 })(FlexFit || (FlexFit = {}));
 class EdgeInsets {
   constructor({ left, up, right, down }) {
-    __publicField$n(this, "_left");
-    __publicField$n(this, "_up");
-    __publicField$n(this, "_right");
-    __publicField$n(this, "_down");
+    __publicField$r(this, "_left");
+    __publicField$r(this, "_up");
+    __publicField$r(this, "_right");
+    __publicField$r(this, "_down");
     this._left = left;
     this._up = up;
     this._right = right;
@@ -1319,7 +1230,7 @@ function isTextNode(node) {
 function splice(arr, ref, add, byValueOnly) {
   let i = arr ? findWhere(arr, ref, true, byValueOnly) : -1;
   if (~i)
-    arr.splice(i, 1);
+    add ? arr.splice(i, 0, add) : arr.splice(i, 1);
   return i;
 }
 function findWhere(arr, ref, returnIndex, byValueOnly) {
@@ -1330,16 +1241,16 @@ function findWhere(arr, ref, returnIndex, byValueOnly) {
   return returnIndex ? i : arr[i];
 }
 
-var __defProp$m = Object.defineProperty;
+var __defProp$q = Object.defineProperty;
 var __typeError = (msg) => {
   throw TypeError(msg);
 };
-var __defNormalProp$m = (obj, key, value) => key in obj ? __defProp$m(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$m = (obj, key, value) => __defNormalProp$m(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __defNormalProp$q = (obj, key, value) => key in obj ? __defProp$q(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$q = (obj, key, value) => __defNormalProp$q(obj, typeof key !== "symbol" ? key + "" : key, value);
 var __accessCheck = (obj, member, msg) => member.has(obj) || __typeError("Cannot " + msg);
 var __privateGet = (obj, member, getter) => (__accessCheck(obj, member, "read from private field"), getter ? getter.call(obj) : member.get(obj));
 var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot add the same private member more than once") : member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
-var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), member.set(obj, value), value);
+var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
 var _key;
 class AsukaNode {
   // /** 直接前继节点 */
@@ -1347,10 +1258,10 @@ class AsukaNode {
   // /** 直接后继节点 */
   // public nextSibling: AsukaNode | null = null;
   constructor(nodeType, nodeName) {
-    __publicField$m(this, "nodeType");
-    __publicField$m(this, "nodeName");
+    __publicField$q(this, "nodeType");
+    __publicField$q(this, "nodeName");
     /** 父节点 */
-    __publicField$m(this, "parentNode", null);
+    __publicField$q(this, "parentNode", null);
     /**
      * **父节点数据插槽**
      * @description
@@ -1362,7 +1273,7 @@ class AsukaNode {
      *
      * 举例：多个采用双向链表存储子节点时诸如`nextSibling`，`previousSibling`等。
      */
-    __publicField$m(this, "parentData");
+    __publicField$q(this, "parentData");
     this.nodeType = nodeType;
     this.nodeName = nodeName;
   }
@@ -1388,7 +1299,7 @@ class AsukaNode {
 class AsukaTextNode extends AsukaNode {
   constructor(text) {
     super(NodeType.TEXT_NODE, "#text");
-    __publicField$m(this, "_text");
+    __publicField$q(this, "_text");
     this._text = text;
   }
   /**
@@ -1434,7 +1345,7 @@ class RenderNode extends AsukaNode {
   // protected _attributes: {};
   constructor(nodeTyle, nodeName) {
     super(nodeTyle || NodeType.RENDER_NODE, nodeName);
-    __publicField$m(this, "_handlers", {});
+    __publicField$q(this, "_handlers", {});
     // {
     //   if (ref) splice(this.childNodes, ref, child);
     //   else this.childNodes.push(child);
@@ -1451,7 +1362,7 @@ class RenderNode extends AsukaNode {
      * 框架保证，拥有脏标记的节点在`layout`过程中，其`performLayout`被调用（如果`sizedByParent`为`true`，还保证其`performResize`被调用）。
      * 通常，所有可能使布局发生变化的操作，都应当做布局脏标记(调用`markNeedsLayout`)
      */
-    __publicField$m(this, "_needsLayout", false);
+    __publicField$q(this, "_needsLayout", false);
     /**
      * **需要确认最终位置(放置脏标记)**
      *
@@ -1462,14 +1373,14 @@ class RenderNode extends AsukaNode {
      *
      * @see markNeedsPlace 更多有关`放置脏标记`的原理，请参见该方法
      */
-    __publicField$m(this, "_needsPlace", false);
+    __publicField$q(this, "_needsPlace", false);
     /**
      * **必须执行推送操作(强制更新标记)**
      *
      * 框架应保证所有非孤立且拥有强制更新标记的节点的`performCommit`和`onCommit`都被调用，并将该标记清除，并且应迅速(在下一个JS事件循环时，`place`过程中)
      * 若为孤立且拥有脏标记的节点，在转为非孤立状态后应立即请求放置，并在下一个JS事件循环时的`place`时执行推送操作，并清除脏标记。
      */
-    __publicField$m(this, "_mustCommit", false);
+    __publicField$q(this, "_mustCommit", false);
     /**
      * **本节点的深度**
      *
@@ -1481,13 +1392,13 @@ class RenderNode extends AsukaNode {
      *
      * 在`attach`时更新
      */
-    __publicField$m(this, "_depth", 0);
+    __publicField$q(this, "_depth", 0);
     /**
      * **本节点尺寸**
      *
      * 请勿直接修改本属性，而是通过`size`(getter/setter)修改或访问
      */
-    __publicField$m(this, "_size", null);
+    __publicField$q(this, "_size", null);
     /**
      * **本节点尺寸是否已改变**
      *
@@ -1495,19 +1406,19 @@ class RenderNode extends AsukaNode {
      * - 在`size`setter中判断并标记为`true`.
      * - 在`place`方法中用于判断是否需要执行`performCommit`操作，并将其标记为`false`
      */
-    __publicField$m(this, "_sizeChanged", false);
+    __publicField$q(this, "_sizeChanged", false);
     /**
      * **相对父节点的坐标偏移**
      *
      * 请勿直接修改本属性，而是通过`offset`(getter/setter)修改或访问
      */
-    __publicField$m(this, "_offset", null);
+    __publicField$q(this, "_offset", null);
     /**
      * **该节点在当前坐标系的位置**
      *
      * 请勿直接修改本属性，而是通过`position`(getter/setter)修改或访问
      */
-    __publicField$m(this, "_position", null);
+    __publicField$q(this, "_position", null);
     /**
      * **局部重布局边界**
      * @description
@@ -1527,7 +1438,7 @@ class RenderNode extends AsukaNode {
      * 4. `!isRenderNode(this.parentNode)` 父节点不是可渲染节点，故布局只能从本节点开始。
      *
      */
-    __publicField$m(this, "_relayoutBoundary", null);
+    __publicField$q(this, "_relayoutBoundary", null);
     /**
      * **为子节点提供新的坐标系**
      * @description
@@ -1540,7 +1451,7 @@ class RenderNode extends AsukaNode {
      *
      * 请考虑在`performLayout`中调用子节点的`layout`时传递为子节点提供的控件工厂(可能是`hmUI.widget.GROUP`或`VIEW_CONTAINER`之类的实例).
      */
-    __publicField$m(this, "isNewCoordOrigin", false);
+    __publicField$q(this, "isNewCoordOrigin", false);
     /**
      * **上一次`layout`时获得的控件工厂**
      * @description
@@ -1549,7 +1460,7 @@ class RenderNode extends AsukaNode {
      *
      * 在下一次`layout`或取消挂载或转为孤立树等发生前有效。
      */
-    __publicField$m(this, "_widgetFactory", null);
+    __publicField$q(this, "_widgetFactory", null);
     /**
      * **上一次`layout()`时获得的布局约束**
      * @description 布局约束，是指该节点的尺寸的允许范围。
@@ -1557,7 +1468,7 @@ class RenderNode extends AsukaNode {
      *
      * 应仅当从未布局过时为`null`，其它任何时候都不得将该变量设置为空.
      */
-    __publicField$m(this, "_constraints", null);
+    __publicField$q(this, "_constraints", null);
     /**
      * **渲染就绪状态**
      *
@@ -1565,7 +1476,7 @@ class RenderNode extends AsukaNode {
      *
      * 仅当该属性为`true`时，才注册重新布局请求(即调用 `AsukaUI#addRelayoutNode` 或 `AsukaUI#requestRelayout` 方法)
      */
-    __publicField$m(this, "_attached", false);
+    __publicField$q(this, "_attached", false);
     /**
      * **框架中心**
      * @description
@@ -1576,7 +1487,7 @@ class RenderNode extends AsukaNode {
      * 目前由AsukaUI创建节点时设置，不应自行修改)
      *
      */
-    __publicField$m(this, "_core", null);
+    __publicField$q(this, "_core", null);
     /**
      * **布局尺寸仅由父节点传递的约束决定**
      * @description
@@ -1591,7 +1502,7 @@ class RenderNode extends AsukaNode {
      * 该属性由子类自行按需设置。
      * 除了对象初始化完成前，**请在改变本属性后调用`markSizedByParentChanged`，**保证布局结果得到正确更新。
      */
-    __publicField$m(this, "sizedByParent", false);
+    __publicField$q(this, "sizedByParent", false);
   }
   /**------------------事件处理------------------- */
   /**
@@ -1774,7 +1685,13 @@ class RenderNode extends AsukaNode {
   set size(size) {
     assert(() => {
       if (!Size.isValid(size)) {
-        throw new Error(`Invalid size: ${JSON.stringify(size)}, at ${this.nodeName}, constraint: ${JSON.stringify(this._constraints)}`);
+        const size_stack = [];
+        let current = this;
+        while (current != null) {
+          size_stack.push(current);
+          current = current.parentNode;
+        }
+        throw new Error(`Invalid size: ${JSON.stringify(size)}, at ${this.nodeName}, constraint: ${JSON.stringify(this._constraints)}, stack: ${size_stack.map((node) => `[${node.nodeName} constrains: ${isRenderNode(node) ? JSON.stringify(node._constraints) : "-"}, size: ${isRenderNode(node) ? JSON.stringify(node.size) : "-"}]`).join("\n -> \n")}`);
       }
       return true;
     });
@@ -2043,7 +1960,7 @@ class RenderNodeWithNoChild extends RenderNode {
 class RenderNodeWithSingleChild extends RenderNode {
   constructor() {
     super(...arguments);
-    __publicField$m(this, "_child", null);
+    __publicField$q(this, "_child", null);
   }
   set child(child) {
     if (this._child) {
@@ -2092,9 +2009,9 @@ class RenderNodeWithSingleChild extends RenderNode {
 class RenderNodeWithMultiChildren extends RenderNode {
   constructor() {
     super(...arguments);
-    __publicField$m(this, "_firstChild", null);
-    __publicField$m(this, "_lastChild", null);
-    __publicField$m(this, "_childRenderNodeCount", 0);
+    __publicField$q(this, "_firstChild", null);
+    __publicField$q(this, "_lastChild", null);
+    __publicField$q(this, "_childRenderNodeCount", 0);
   }
   get firstChild() {
     return this._firstChild;
@@ -2170,7 +2087,7 @@ class RenderNodeWithMultiChildren extends RenderNode {
 class RenderNodeProxy extends RenderNodeWithSingleChild {
   constructor() {
     super(...arguments);
-    __publicField$m(this, "sizedByParent", false);
+    __publicField$q(this, "sizedByParent", false);
   }
   performResize() {
   }
@@ -2202,20 +2119,20 @@ class AsukaEvent {
    * @property `opts.cancelable` 是否为可以取消
    */
   constructor(type, opts) {
-    __publicField$m(this, "type");
-    __publicField$m(this, "bubbles");
+    __publicField$q(this, "type");
+    __publicField$q(this, "bubbles");
     /** 触发事件的元素, 默认为调用`depatchEvent()`的元素 */
-    __publicField$m(this, "target");
+    __publicField$q(this, "target");
     /** 正在响应该事件的元素 */
-    __publicField$m(this, "currentTarget");
+    __publicField$q(this, "currentTarget");
     /** 该事件是否可取消 */
-    __publicField$m(this, "cancelable");
+    __publicField$q(this, "cancelable");
     /** 该事件是否已被取消继续冒泡传播(当`cancelable`为`true`时有效) */
-    __publicField$m(this, "_stop", false);
+    __publicField$q(this, "_stop", false);
     /** 该事件是否已被立即取消继续传播(当`cancelable`为`true`时有效) */
-    __publicField$m(this, "_end", false);
+    __publicField$q(this, "_end", false);
     /** 一个布尔值，表示 `preventDefault()` 方法是否取消了事件的默认行为。 */
-    __publicField$m(this, "defaultPrevented", false);
+    __publicField$q(this, "defaultPrevented", false);
     this.type = type;
     this.type = type.toLowerCase();
     this.bubbles = !!(opts && opts.bubbles);
@@ -2341,7 +2258,7 @@ _key = new WeakMap();
 class RenderWidget extends RenderNodeWithNoChild {
   constructor() {
     super(...arguments);
-    __publicField$m(this, "_displaying", false);
+    __publicField$q(this, "_displaying", false);
   }
   onAttach() {
     this.markMustCommit();
@@ -2365,9 +2282,9 @@ class RenderWidget extends RenderNodeWithNoChild {
 class RenderWidgetFactoryProvider extends RenderNodeWithSingleChild {
   constructor() {
     super(...arguments);
-    __publicField$m(this, "_displaying", false);
-    __publicField$m(this, "sizedByParent", false);
-    __publicField$m(this, "childWidgetFactory", null);
+    __publicField$q(this, "_displaying", false);
+    __publicField$q(this, "sizedByParent", false);
+    __publicField$q(this, "childWidgetFactory", null);
   }
   onAttach() {
     this.markMustCommit();
@@ -2408,18 +2325,20 @@ class RenderWidgetFactoryProvider extends RenderNodeWithSingleChild {
   }
 }
 const _AsukaUI = class _AsukaUI {
-  constructor() {
-    __publicField$m(this, "viewRecord", {});
-    __publicField$m(this, "_activeFrame", null);
-    __publicField$m(this, "_nodeFactories", []);
+  constructor(platform) {
+    __publicField$q(this, "platform");
+    __publicField$q(this, "viewRecord", {});
+    __publicField$q(this, "_activeFrame", null);
+    __publicField$q(this, "_nodeFactories", []);
     /** 需要重新布局的起始节点 */
-    __publicField$m(this, "_nodesNeedsLayout", []);
+    __publicField$q(this, "_nodesNeedsLayout", []);
     /** 需要重新放置的节点 */
-    __publicField$m(this, "_nodesNeedsPlace", []);
+    __publicField$q(this, "_nodesNeedsPlace", []);
     /** 在布局和放置任务完成后调用的任务 */
-    __publicField$m(this, "_runAfterTasks", []);
+    __publicField$q(this, "_runAfterTasks", []);
     /** 异步管理器句柄(可能是setTimeout或者Promise之类的) */
-    __publicField$m(this, "_asyncHandler", null);
+    __publicField$q(this, "_asyncHandler", null);
+    this.platform = platform;
     assert(_AsukaUI.instance === null);
     _AsukaUI.instance = this;
   }
@@ -2429,23 +2348,11 @@ const _AsukaUI = class _AsukaUI {
   set activeFrame(frame) {
     this._activeFrame = frame;
   }
-  mountView(mount = hmUI, options) {
+  mountView(mount, options) {
     let size = options && options.size;
     let offset = options && options.offset || { x: 0, y: 0 };
     if (!size) {
-      if (mount === hmUI) {
-        let { width, height } = getDeviceInfo();
-        size = { w: width, h: height };
-      } else {
-        try {
-          size = {
-            w: mount.getProperty(hmUI.prop.W),
-            h: mount.getProperty(hmUI.prop.H)
-          };
-        } catch {
-          reportError("createFrame", Error("Get View size failed"));
-        }
-      }
+      size = this.platform.getWidgetFactorySize(mount);
     }
     if (!size)
       throw Error("Get View size failed");
@@ -2580,1176 +2487,19 @@ const _AsukaUI = class _AsukaUI {
     this._runAfterTasks = [];
   }
 };
-__publicField$m(_AsukaUI, "instance", null);
+__publicField$q(_AsukaUI, "instance", null);
 let AsukaUI = _AsukaUI;
 
-var __defProp$l = Object.defineProperty;
-var __defNormalProp$l = (obj, key, value) => key in obj ? __defProp$l(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$l = (obj, key, value) => __defNormalProp$l(obj, typeof key !== "symbol" ? key + "" : key, value);
-class PreferSizeManager {
-  constructor(_node) {
-    __publicField$l(this, "_node");
-    __publicField$l(this, "_preferredSize", null);
-    __publicField$l(this, "_defaultSize", null);
-    __publicField$l(this, "_mixedSize", null);
-    this._node = _node;
-  }
-  setDefaultSize(size) {
-    this._defaultSize = size == null ? null : { ...size };
-    let mixedSize = this._getMixedSize();
-    if (!Size.equals(mixedSize, this._mixedSize)) {
-      this._node.markNeedsLayout();
-    }
-    return this;
-  }
-  getDefaultSize() {
-    return this._defaultSize;
-  }
-  _getMixedSize() {
-    return {
-      w: this._preferredSize?.w ?? this._defaultSize?.w ?? Number.POSITIVE_INFINITY,
-      h: this._preferredSize?.h ?? this._defaultSize?.h ?? Number.POSITIVE_INFINITY
-    };
-  }
-  /**
-   * **根据已有属性选择最合适的尺寸**
-   *
-   * 请在`performLayout`中调用，本方法会将变化后的结果修改至宿主的`size`
-   */
-  chooseSize() {
-    assert(this._node._constraints != null);
-    assert(Constraints.isValid(this._node._constraints));
-    this._mixedSize = this._getMixedSize();
-    this._node.size = this._node._constraints.constrain(this._mixedSize);
-  }
-  setProperty(key, value) {
-    switch (key) {
-      case "w":
-      case "width":
-        {
-          let val = Number(value);
-          if (!isNaN(val)) {
-            val = max(val, 0);
-            if (this._preferredSize === null || this._preferredSize.w !== val) {
-              if (this._preferredSize === null) {
-                this._preferredSize = { w: null, h: null };
-              }
-              this._preferredSize.w = val;
-              this._node.markNeedsLayout();
-            }
-          }
-        }
-        break;
-      case "h":
-      case "height":
-        {
-          let val = Number(value);
-          if (!isNaN(val)) {
-            val = max(val, 0);
-            if (this._preferredSize === null || this._preferredSize.h !== val) {
-              if (this._preferredSize === null) {
-                this._preferredSize = { w: null, h: null };
-              }
-              this._preferredSize.h = val;
-              this._node.markNeedsLayout();
-            }
-          }
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$k = Object.defineProperty;
-var __defNormalProp$k = (obj, key, value) => key in obj ? __defProp$k(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$k = (obj, key, value) => __defNormalProp$k(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$a = {
-  color: 13369344,
-  line_width: 5
-};
-class NativeWidgetArc extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$k(this, "_widget", null);
-    __publicField$k(this, "_preferredSizeManager", new PreferSizeManager(this));
-    __publicField$k(this, "_props", { ...defaultProps$a });
-    __publicField$k(this, "sizedByParent", false);
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.ARC, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-    assert(Constraints.isValid(this._constraints));
-    this.size = this._constraints.biggest;
-  }
-  performLayout() {
-    this._preferredSizeManager.chooseSize();
-  }
-  setProperty(key, value) {
-    this._preferredSizeManager.setProperty(key, value);
-    switch (key) {
-      case "color":
-        {
-          this._props.color = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.COLOR, value);
-        }
-        break;
-      case "s":
-      case "sa":
-      case "start":
-      case "start_angle":
-        {
-          this._props.start_angle = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.START_ANGLE, value);
-        }
-        break;
-      case "e":
-      case "ea":
-      case "end":
-      case "end_angle":
-        {
-          this._props.end_angle = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.END_ANGLE, value);
-        }
-        break;
-      case "lw":
-      case "line_width":
-        {
-          this._props.line_width = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.LINE_WIDTH, value);
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$j = Object.defineProperty;
-var __defNormalProp$j = (obj, key, value) => key in obj ? __defProp$j(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$j = (obj, key, value) => __defNormalProp$j(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$9 = {
-  text_size: px$1(36)
-};
-class NativeWidgetButton extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$j(this, "_widget", null);
-    __publicField$j(this, "_preferredSizeManager", new PreferSizeManager(this).setDefaultSize(Size.infinite));
-    __publicField$j(this, "_props", { ...defaultProps$9 });
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.BUTTON, {
-        ...this._props,
-        ...position,
-        ...size,
-        click_func: () => {
-          this.dispatchEvent(new AsukaEvent("click", {
-            bubbles: true,
-            cancelable: true
-          }));
-        },
-        longpress_func: () => {
-          this.dispatchEvent(new AsukaEvent("longpress", {
-            bubbles: true,
-            cancelable: true
-          }));
-        }
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-    assert(Constraints.isValid(this._constraints));
-    this.size = this._constraints.biggest;
-  }
-  performLayout() {
-    this._preferredSizeManager.chooseSize();
-  }
-  _updateDefaultSize() {
-    if (this._props.normal_src) {
-      let { width, height } = hmUI.getImageInfo(this._props.normal_src);
-      this._preferredSizeManager.setDefaultSize({ w: width, h: height });
-    }
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-    this._preferredSizeManager.setProperty(key, value);
-    console.log(`set ${key} to ${value}`);
-    switch (key) {
-      case "text":
-        {
-          if (this._props.text !== value) {
-            this._props.text = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this.size,
-                ...this.position,
-                text: value
-              });
-          }
-        }
-        break;
-      case "color":
-        {
-          if (this._props.color !== value) {
-            this._props.color = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this.size,
-                ...this.position,
-                color: value
-              });
-          }
-        }
-        break;
-      case "size":
-      case "ts":
-      case "text_size":
-        {
-          if (this._props.text_size !== value) {
-            this._props.text_size = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this.size,
-                ...this.position,
-                text_size: value
-              });
-          }
-        }
-        break;
-      case "nc":
-      case "ncolor":
-      case "normal_color":
-        {
-          if (this._props.normal_color !== value) {
-            this._props.normal_color = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this.size,
-                ...this.position,
-                normal_color: value
-              });
-          }
-        }
-        break;
-      case "pc":
-      case "pcolor":
-      case "press_color":
-        {
-          if (this._props.press_color !== value) {
-            this._props.press_color = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this.size,
-                ...this.position,
-                press_color: value
-              });
-          }
-        }
-        break;
-      case "r":
-      case "radius":
-        {
-          if (this._props.radius !== value) {
-            this._props.radius = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this.size,
-                ...this.position,
-                radius: value
-              });
-          }
-        }
-        break;
-      case "ns":
-      case "nsrc":
-      case "normal_src":
-        {
-          if (this._props.normal_src !== value) {
-            this._props.normal_src = value;
-            this._updateDefaultSize();
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this.size,
-                ...this.position,
-                normal_src: value
-              });
-          }
-        }
-        break;
-      case "ps":
-      case "psrc":
-      case "press_src":
-        {
-          if (this._props.press_src !== value) {
-            this._props.press_src = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this.size,
-                ...this.position,
-                press_src: value
-              });
-          }
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$i = Object.defineProperty;
-var __defNormalProp$i = (obj, key, value) => key in obj ? __defProp$i(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$i = (obj, key, value) => __defNormalProp$i(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$8 = {};
-class NativeWidgetCanvas extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$i(this, "_widget", null);
-    // _preferredSizeManager = new PreferSizeManager(this);
-    __publicField$i(this, "_props", { ...defaultProps$8 });
-    __publicField$i(this, "sizedByParent", true);
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.CANVAS, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-    assert(Constraints.isValid(this._constraints));
-    this.size = this._constraints.biggest;
-  }
-  performLayout() {
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-  }
-}
-
-var __defProp$h = Object.defineProperty;
-var __defNormalProp$h = (obj, key, value) => key in obj ? __defProp$h(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$h = (obj, key, value) => __defNormalProp$h(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$7 = {
-  color: 16746632
-};
-class NativeWidgetCircle extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$h(this, "_widget", null);
-    __publicField$h(this, "_preferredSizeManager", new PreferSizeManager(this));
-    __publicField$h(this, "_props", { ...defaultProps$7 });
-    __publicField$h(this, "sizedByParent", false);
-  }
-  _fromSizeAndPositionToProp(size, position) {
-    let radius = min(size.h, size.w) / 2;
-    return {
-      radius,
-      center_x: position.x + size.w / 2 - radius,
-      center_y: position.y + size.h / 2 - radius
-    };
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.FILL_RECT, {
-        ...this._props,
-        ...this._fromSizeAndPositionToProp(size, position)
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...this._fromSizeAndPositionToProp(size, position)
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-    assert(Constraints.isValid(this._constraints));
-    this.size = this._constraints.biggest;
-  }
-  performLayout() {
-    this._preferredSizeManager.chooseSize();
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-    this._preferredSizeManager.setProperty(key, value);
-    switch (key) {
-      case "r":
-      case "radius":
-        {
-          this._preferredSizeManager.setDefaultSize({ w: value, h: value });
-        }
-        break;
-      case "color":
-        {
-          this._props.color = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.COLOR, value);
-        }
-        break;
-      case "alpha":
-        {
-          this._props.alpha = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.MORE, {
-              ...this.size,
-              ...this.position,
-              ...this._props
-            });
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$g = Object.defineProperty;
-var __defNormalProp$g = (obj, key, value) => key in obj ? __defProp$g(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$g = (obj, key, value) => __defNormalProp$g(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$6 = {
-  color: 13369344
-};
-class NativeWidgetFillRect extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$g(this, "_widget", null);
-    __publicField$g(this, "_preferredSizeManager", new PreferSizeManager(this));
-    __publicField$g(this, "_props", { ...defaultProps$6 });
-    __publicField$g(this, "sizedByParent", false);
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.FILL_RECT, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-    assert(Constraints.isValid(this._constraints));
-    this.size = this._constraints.biggest;
-  }
-  performLayout() {
-    this._preferredSizeManager.chooseSize();
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-    this._preferredSizeManager.setProperty(key, value);
-    switch (key) {
-      case "r":
-      case "radius":
-        {
-          this._props.radius = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.MORE, {
-              ...this.size,
-              ...this.position,
-              ...this._props
-            });
-        }
-        break;
-      case "color":
-        {
-          this._props.color = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.COLOR, value);
-        }
-        break;
-      case "alpha":
-        {
-          this._props.alpha = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.MORE, {
-              ...this.size,
-              ...this.position,
-              ...this._props
-            });
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$f = Object.defineProperty;
-var __defNormalProp$f = (obj, key, value) => key in obj ? __defProp$f(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$f = (obj, key, value) => __defNormalProp$f(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$5 = {};
-class NativeWidgetImage extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$f(this, "_widget", null);
-    __publicField$f(this, "_props", { ...defaultProps$5 });
-    __publicField$f(this, "_preferredSizeManager", new PreferSizeManager(this));
-    __publicField$f(this, "sizedByParent", false);
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.FILL_RECT, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-  }
-  performLayout() {
-  }
-  _updateDefaultSize() {
-    if (this._props.src) {
-      let { width, height } = hmUI.getImageInfo(this._props.src);
-      this._preferredSizeManager.setDefaultSize({ w: width, h: height });
-    }
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-    this._preferredSizeManager.setProperty(key, value);
-    switch (key) {
-      case "color":
-        if (value !== this._props.color) {
-          this._props.color = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.COLOR, value);
-        }
-        break;
-      // case 'alpha':
-      //   {
-      //     if (value !== this._props.alpha) {
-      //       this._props.alpha = value;
-      //       if (this._widget)
-      //         this._widget.setProperty(hmUI.prop.MORE, { ...this._props });
-      //     }
-      //   }
-      //   break;
-      case "pos_x":
-        {
-          if (value !== this._props.pos_x) {
-            this._props.pos_x = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.POS_X, value);
-          }
-        }
-        break;
-      case "pos_y":
-        {
-          if (value !== this._props.pos_y) {
-            this._props.pos_y = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.POS_Y, value);
-          }
-        }
-        break;
-      case "angle":
-        {
-          if (value !== this._props.angle) {
-            this._props.angle = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.ANGLE, value);
-          }
-        }
-        break;
-      case "center_x":
-        {
-          if (value !== this._props.center_x) {
-            this._props.center_x = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.CENTER_X, value);
-          }
-        }
-        break;
-      case "center_y":
-        {
-          if (value !== this._props.center_y) {
-            this._props.center_y = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.CENTER_Y, value);
-          }
-        }
-        break;
-      case "alpha":
-        {
-          if (value !== this._props.alpha) {
-            this._props.alpha = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.ALPHA, value);
-          }
-        }
-        break;
-      case "auto_scale":
-        {
-          if (value !== this._props.auto_scale) {
-            this._props.auto_scale = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this._props
-              });
-          }
-        }
-        break;
-      case "auto_scale_obj_fit":
-        {
-          if (value !== this._props.auto_scale_obj_fit) {
-            this._props.auto_scale_obj_fit = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.MORE, {
-                ...this._props
-              });
-          }
-        }
-        break;
-      case "src":
-        {
-          if (value !== this._props.src) {
-            this._props.src = value;
-            if (this._widget)
-              this._widget.setProperty(hmUI.prop.SRC, value);
-          }
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$e = Object.defineProperty;
-var __defNormalProp$e = (obj, key, value) => key in obj ? __defProp$e(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$e = (obj, key, value) => __defNormalProp$e(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$4 = {};
-class NativeWidgetPolyline extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$e(this, "_widget", null);
-    __publicField$e(this, "_preferredSizeManager", new PreferSizeManager(this));
-    __publicField$e(this, "_props", { ...defaultProps$4 });
-    __publicField$e(this, "sizedByParent", false);
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.GRADKIENT_POLYLINE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-    assert(Constraints.isValid(this._constraints));
-    this.size = this._constraints.biggest;
-  }
-  performLayout() {
-    this._preferredSizeManager.chooseSize();
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-    this._preferredSizeManager.setProperty(key, value);
-    switch (key) {
-      case "color":
-      case "line_color":
-        {
-          this._props.line_color = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.LINE_COLOR, value);
-        }
-        break;
-      case "lw":
-      case "line_width":
-        {
-          this._props.line_width = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.LINE_WIDTH, value);
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$d = Object.defineProperty;
-var __defNormalProp$d = (obj, key, value) => key in obj ? __defProp$d(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$d = (obj, key, value) => __defNormalProp$d(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$3 = {
-  content: "null"
-};
-class NativeWidgetQRCode extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$d(this, "_widget", null);
-    __publicField$d(this, "_preferredSizeManager", new PreferSizeManager(this));
-    __publicField$d(this, "_props", { ...defaultProps$3 });
-    __publicField$d(this, "sizedByParent", false);
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.QRCODE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-    assert(Constraints.isValid(this._constraints));
-    this.size = this._constraints.biggest;
-  }
-  performLayout() {
-    this._preferredSizeManager.chooseSize();
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-    this._preferredSizeManager.setProperty(key, value);
-    switch (key) {
-      case "content":
-        {
-          this._props.content = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.MORE, {
-              ...this.position,
-              ...this.size,
-              content: value
-            });
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$c = Object.defineProperty;
-var __defNormalProp$c = (obj, key, value) => key in obj ? __defProp$c(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$c = (obj, key, value) => __defNormalProp$c(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$2 = {
-  color: 13369344
-};
-class NativeWidgetRadioGroup extends RenderWidgetFactoryProvider {
-  constructor() {
-    super(...arguments);
-    __publicField$c(this, "_widget", null);
-    __publicField$c(this, "_props", { ...defaultProps$2 });
-    __publicField$c(this, "_defaultChecked", 0);
-    __publicField$c(this, "_registeredTask", null);
-    __publicField$c(this, "_stateButtonWidget", []);
-  }
-  _registerAfterAsyncTask() {
-    assert(this._attached);
-    assert(this._core != null);
-    if (this._registeredTask !== null) {
-      this._registeredTask = () => {
-        this._registeredTask = null;
-        assert(this._widget != null);
-        if (this._stateButtonWidget.length > 0) {
-          assert(this._defaultChecked < this._stateButtonWidget.length);
-          this._widget.setProperty(hmUI.prop.INIT, this._stateButtonWidget[this._defaultChecked]);
-        }
-      };
-      this._core.addRunAfterAsync(this._registeredTask);
-    }
-  }
-  _initChildWidgetFactory() {
-    this.childWidgetFactory = {
-      createWidget: (widgetType, option) => {
-        assert(this._widget != null);
-        let widget = this._widget.createWidget(widgetType, option);
-        if (widgetType === hmUI.widget.STATE_BUTTON) {
-          this._stateButtonWidget.push(widget);
-        }
-      },
-      deleteWidget: (widget) => {
-        if (widget.getType() === hmUI.widget.STATE_BUTTON) {
-          splice(this._stateButtonWidget, widget);
-        }
-        assert(this._widget != null);
-        this._widget.deleteWidget(widget);
-      }
-    };
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    assert(this._props.select_src != null);
-    assert(this._props.unselect_src != null);
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.FILL_RECT, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-      this._initChildWidgetFactory();
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  setProperty(key, value) {
-    switch (key) {
-      case "select_src":
-        {
-          this._props.select_src = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.MORE, {
-              ...this.size,
-              ...this.position,
-              ...this._props
-            });
-        }
-        break;
-      case "unselect_src":
-        {
-          this._props.unselect_src = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.MORE, {
-              ...this.size,
-              ...this.position,
-              ...this._props
-            });
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$b = Object.defineProperty;
-var __defNormalProp$b = (obj, key, value) => key in obj ? __defProp$b(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$b = (obj, key, value) => __defNormalProp$b(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps$1 = {
-  color: 13386752
-};
-class NativeWidgetStrokeRect extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$b(this, "_widget", null);
-    __publicField$b(this, "_preferredSizeManager", new PreferSizeManager(this));
-    __publicField$b(this, "_props", { ...defaultProps$1 });
-    __publicField$b(this, "sizedByParent", false);
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.STROKE_RECT, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-    assert(Constraints.isValid(this._constraints));
-    this.size = this._constraints.biggest;
-  }
-  performLayout() {
-    this._preferredSizeManager.chooseSize();
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-    this._preferredSizeManager.setProperty(key, value);
-    switch (key) {
-      case "r":
-      case "radius":
-        {
-          this._props.radius = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.MORE, {
-              ...this.size,
-              ...this.position,
-              ...this._props
-            });
-        }
-        break;
-      case "color":
-        {
-          this._props.color = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.COLOR, value);
-        }
-        break;
-      case "angle":
-        {
-          this._props.angle = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.MORE, {
-              ...this.size,
-              ...this.position,
-              ...this._props
-            });
-        }
-        break;
-      case "lw":
-      case "line_width":
-        {
-          this._props.line_width = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.LINE_WIDTH, value);
-        }
-        break;
-    }
-  }
-}
-
-var __defProp$a = Object.defineProperty;
-var __defNormalProp$a = (obj, key, value) => key in obj ? __defProp$a(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$a = (obj, key, value) => __defNormalProp$a(obj, typeof key !== "symbol" ? key + "" : key, value);
-const defaultProps = {
-  text: "text",
-  color: 16777215,
-  text_size: Number(px$1(36)),
-  align_h: hmUI.align.CENTER_H,
-  align_v: hmUI.align.CENTER_V
-};
-class NativeWidgetText extends RenderWidget {
-  constructor() {
-    super(...arguments);
-    __publicField$a(this, "_widget", null);
-    __publicField$a(this, "_props", { ...defaultProps });
-    __publicField$a(this, "sizedByParent", false);
-  }
-  onCommit({ size, position, widgetFactory, initial }) {
-    if (initial) {
-      assert(this._widget === null);
-      this._widget = widgetFactory.createWidget(hmUI.widget.TEXT, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    } else {
-      assert(this._widget != null);
-      this._widget.setProperty(hmUI.prop.MORE, {
-        ...this._props,
-        ...position,
-        ...size
-      });
-    }
-  }
-  onDestroy(widgetFactory) {
-    assert(widgetFactory !== null && this._widget !== null);
-    widgetFactory.deleteWidget(this._widget);
-  }
-  performResize() {
-  }
-  performLayout() {
-    assert(Constraints.isValid(this._constraints));
-    let { width: singleLineWidth, height: singleLineHeight } = hmUI.getTextLayout(this._props.text, {
-      text_size: this._props.text_size,
-      text_width: 0,
-      wrapped: 0
-    });
-    if (this._props.text_style !== void 0 && this._props.text_style === hmUI.text_style.WRAP) {
-      if (singleLineWidth > this._constraints.maxWidth) {
-        let { width, height } = hmUI.getTextLayout(this._props.text, {
-          text_size: this._props.text_size,
-          text_width: this._constraints.maxWidth,
-          wrapped: 1
-        });
-        this.size = this._constraints.constrain({ w: width, h: height });
-      } else {
-        this.size = this._constraints.constrain({
-          w: singleLineWidth,
-          h: singleLineHeight
-        });
-      }
-    } else {
-      this.size = this._constraints.constrain({
-        w: singleLineWidth,
-        h: singleLineHeight
-      });
-    }
-  }
-  setProperty(key, value) {
-    super.setProperty(key, value);
-    switch (key) {
-      case "text":
-        {
-          this._props.text = "" + value;
-          if (this._widget) {
-            this._widget.setProperty(hmUI.prop.TEXT, "" + value);
-          }
-          this.markNeedsLayout();
-        }
-        break;
-      case "color":
-        {
-          this._props.color = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.COLOR, value);
-        }
-        break;
-      case "text_size":
-        {
-          this._props.text_size = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.TEXT_SIZE, value);
-        }
-        break;
-      case "text_style":
-        {
-          this._props.text_style = value;
-          if (this._widget)
-            this._widget.setProperty(hmUI.prop.TEXT_STYLE, value);
-        }
-        break;
-    }
-  }
-}
-
-const NativeBindingsFactory = {
-  createNode(type) {
-    switch (type) {
-      case "text":
-        return new NativeWidgetText(null, type);
-      case "fill-rect":
-      case "fill_rect":
-      case "fillrect":
-        return new NativeWidgetFillRect(null, type);
-      case "stroke-rect":
-      case "stroke_rect":
-      case "strokerect":
-      case "stroke":
-        return new NativeWidgetStrokeRect(null, type);
-      case "image":
-      case "img":
-        return new NativeWidgetImage(null, type);
-      case "button":
-        return new NativeWidgetButton(null, type);
-      case "circle":
-        return new NativeWidgetCircle(null, type);
-      case "arc":
-        return new NativeWidgetArc(null, type);
-      case "qrcode":
-        return new NativeWidgetQRCode(null, type);
-      case "polyline":
-        return new NativeWidgetPolyline(null, type);
-      case "canvas":
-        return new NativeWidgetCanvas(null, type);
-      case "radio":
-      case "radio_group":
-      case "radiogroup":
-        return new NativeWidgetRadioGroup(null, type);
-      default:
-        return null;
-    }
-  }
-};
-
-var __defProp$9 = Object.defineProperty;
-var __defNormalProp$9 = (obj, key, value) => key in obj ? __defProp$9(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$9 = (obj, key, value) => __defNormalProp$9(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __defProp$p = Object.defineProperty;
+var __defNormalProp$p = (obj, key, value) => key in obj ? __defProp$p(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$p = (obj, key, value) => __defNormalProp$p(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetAlign extends RenderNodeWithSingleChild {
   constructor() {
     super(...arguments);
-    __publicField$9(this, "sizedByParent", true);
-    __publicField$9(this, "_align", Alignment.center);
+    __publicField$p(this, "sizedByParent", true);
+    __publicField$p(this, "_align", Alignment.center);
+    __publicField$p(this, "_widthFactor", null);
+    __publicField$p(this, "_heightFactor", null);
   }
   performResize() {
     assert(this._constraints != null);
@@ -3766,6 +2516,22 @@ class LayoutWidgetAlign extends RenderNodeWithSingleChild {
         widgetFactory: this._widgetFactory
       });
       assert(child.size != null);
+      if (!this.sizedByParent) {
+        this.size = this._constraints.biggest;
+        if (this._widthFactor !== null) {
+          this.size.w = child.size.w * this._widthFactor;
+          if (this.size.w < this._constraints.minWidth) {
+            this.size.w = this._constraints.minWidth;
+          }
+          if (this.size.h < this._constraints.minHeight) {
+            this.size.h = this._constraints.minHeight;
+          }
+          assert(this._constraints.testSize(this.size));
+        }
+        if (this._heightFactor !== null) {
+          this.size.h = child.size.h * this._heightFactor;
+        }
+      }
       child.offset = this._align.calcOffset(this.size, child.size);
     }
   }
@@ -3802,17 +2568,113 @@ class LayoutWidgetAlign extends RenderNodeWithSingleChild {
           }
         }
         break;
+      case "widthFactor":
+        if (this._widthFactor !== value) {
+          this._widthFactor = value;
+          if (this.sizedByParent) {
+            this.sizedByParent = false;
+            this.markSizedByParentChanged();
+          }
+        }
+        break;
+      case "heightFactor":
+        if (this._heightFactor !== value) {
+          this._heightFactor = value;
+          if (this.sizedByParent) {
+            this.sizedByParent = false;
+            this.markSizedByParentChanged();
+          }
+        }
+        break;
     }
   }
 }
 
-var __defProp$8 = Object.defineProperty;
-var __defNormalProp$8 = (obj, key, value) => key in obj ? __defProp$8(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$8 = (obj, key, value) => __defNormalProp$8(obj, key + "" , value);
+var __defProp$o = Object.defineProperty;
+var __defNormalProp$o = (obj, key, value) => key in obj ? __defProp$o(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$o = (obj, key, value) => __defNormalProp$o(obj, typeof key !== "symbol" ? key + "" : key, value);
+class LayoutWidgetAspectRatio extends RenderNodeWithSingleChild {
+  constructor() {
+    super(...arguments);
+    __publicField$o(this, "sizedByParent", true);
+    __publicField$o(this, "_aspectRatio", 1);
+  }
+  _applyAspectRatio(constraints) {
+    assert(!Number.isNaN(this._aspectRatio) && this._aspectRatio > 0 && this._aspectRatio < Number.POSITIVE_INFINITY);
+    assert(() => {
+      if (this._constraints.maxHeight === Number.POSITIVE_INFINITY && this._constraints.maxWidth === Number.POSITIVE_INFINITY) {
+        throw Error("Aspect ratio can't be applied when both width and height are infinite");
+      }
+      return true;
+    });
+    if (constraints.isTight) {
+      return constraints.smallest;
+    }
+    let w = constraints.maxWidth;
+    let h;
+    if (Number.isFinite(w)) {
+      h = w / this._aspectRatio;
+    } else {
+      h = constraints.maxHeight;
+      w = h * this._aspectRatio;
+    }
+    if (w > constraints.maxWidth) {
+      w = constraints.maxWidth;
+      h = w / this._aspectRatio;
+    }
+    if (h > constraints.maxHeight) {
+      h = constraints.maxHeight;
+      w = h * this._aspectRatio;
+    }
+    if (w < constraints.minWidth) {
+      w = constraints.minWidth;
+      h = w / this._aspectRatio;
+    }
+    if (h < constraints.minHeight) {
+      h = constraints.minHeight;
+      w = h * this._aspectRatio;
+    }
+    return constraints.constrain({ w, h });
+  }
+  performResize() {
+    assert(this._constraints != null);
+    this.size = this._applyAspectRatio(this._constraints);
+  }
+  performLayout() {
+    assert(this.size != null);
+    assert(this._widgetFactory != null);
+    assert(this._constraints != null);
+    if (isRenderNode(this.child)) {
+      let child = this.child;
+      assert(this.size != null);
+      child.layout(Constraints.createTight(this.size), {
+        parentUsesSize: false,
+        widgetFactory: this._widgetFactory
+      });
+      child.offset = {
+        x: 0,
+        y: 0
+      };
+    }
+  }
+  performCommit() {
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    if (key === "aspectRatio") {
+      this._aspectRatio = value;
+      this.markNeedsLayout();
+    }
+  }
+}
+
+var __defProp$n = Object.defineProperty;
+var __defNormalProp$n = (obj, key, value) => key in obj ? __defProp$n(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$n = (obj, key, value) => __defNormalProp$n(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetCenter extends RenderNodeWithSingleChild {
   constructor() {
     super(...arguments);
-    __publicField$8(this, "sizedByParent", true);
+    __publicField$n(this, "sizedByParent", true);
   }
   performResize() {
     assert(this._constraints != null);
@@ -3839,22 +2701,75 @@ class LayoutWidgetCenter extends RenderNodeWithSingleChild {
   }
 }
 
-var __defProp$7 = Object.defineProperty;
-var __defNormalProp$7 = (obj, key, value) => key in obj ? __defProp$7(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$7 = (obj, key, value) => __defNormalProp$7(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __defProp$m = Object.defineProperty;
+var __defNormalProp$m = (obj, key, value) => key in obj ? __defProp$m(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$m = (obj, key, value) => __defNormalProp$m(obj, typeof key !== "symbol" ? key + "" : key, value);
+const _Color = class _Color {
+  static random() {
+    return ~~(Math.random() * 256) * 65536 + ~~(Math.random() * 256) * 256 + ~~(Math.random() * 256);
+  }
+  static rgb(r, g, b) {
+    r = ~~max(min(r, 255), 0);
+    b = ~~max(min(b, 255), 0);
+    return r * 65536 + b * 256 + b;
+  }
+  static mix(a, b) {
+    const ra = a >> 16;
+    const ga = a >> 8 & 255;
+    const ba = a & 255;
+    const rb = b >> 16;
+    const gb = b >> 8 & 255;
+    const bb = b & 255;
+    const tr = (ra + rb) / 2;
+    const tg = (ga + gb) / 2;
+    const tb = (ba + bb) / 2;
+    return tr * 65536 + tg * 256 + tb;
+  }
+  static lerp(a, b, t) {
+    const ra = a >> 16;
+    const ga = a >> 8 & 255;
+    const ba = a & 255;
+    const rb = b >> 16;
+    const gb = b >> 8 & 255;
+    const bb = b & 255;
+    const tr = ra + (rb - ra) * t;
+    const tg = ga + (gb - ga) * t;
+    const tb = ba + (bb - ba) * t;
+    return tr * 65536 + tg * 256 + tb;
+  }
+  static lighten(a, t) {
+    return this.lerp(a, this.white, t);
+  }
+};
+__publicField$m(_Color, "blue", _Color.rgb(0, 0, 255));
+__publicField$m(_Color, "red", _Color.rgb(255, 0, 0));
+__publicField$m(_Color, "green", _Color.rgb(0, 255, 0));
+__publicField$m(_Color, "black", _Color.rgb(0, 0, 0));
+__publicField$m(_Color, "white", _Color.rgb(255, 255, 255));
+__publicField$m(_Color, "yellow", _Color.rgb(255, 255, 0));
+__publicField$m(_Color, "cyan", _Color.rgb(0, 255, 255));
+__publicField$m(_Color, "magenta", _Color.rgb(255, 0, 255));
+__publicField$m(_Color, "gray", _Color.rgb(128, 128, 128));
+__publicField$m(_Color, "darkGray", _Color.rgb(64, 64, 64));
+__publicField$m(_Color, "lightGray", _Color.rgb(192, 192, 192));
+let Color = _Color;
+
+var __defProp$l = Object.defineProperty;
+var __defNormalProp$l = (obj, key, value) => key in obj ? __defProp$l(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$l = (obj, key, value) => __defNormalProp$l(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetFlex extends RenderNodeWithMultiChildren {
   constructor() {
     super(...arguments);
-    __publicField$7(this, "_direction", Axis.vertical);
-    __publicField$7(this, "_mainAxisAlignment", MainAxisAlignment.start);
-    __publicField$7(this, "_mainAxisSize", MainAxisSize.max);
-    __publicField$7(this, "_crossAxisAlignment", CrossAxisAlignment.center);
-    __publicField$7(this, "_horizonDirection", HorizontalDirection.ltr);
-    __publicField$7(this, "_verticalDirection", VerticalDirection.down);
-    __publicField$7(this, "_textBaseline", null);
+    __publicField$l(this, "_direction", Axis.vertical);
+    __publicField$l(this, "_mainAxisAlignment", MainAxisAlignment.start);
+    __publicField$l(this, "_mainAxisSize", MainAxisSize.max);
+    __publicField$l(this, "_crossAxisAlignment", CrossAxisAlignment.center);
+    __publicField$l(this, "_horizonDirection", HorizontalDirection.ltr);
+    __publicField$l(this, "_verticalDirection", VerticalDirection.down);
+    __publicField$l(this, "_textBaseline", null);
     // not support now
-    __publicField$7(this, "_overflow", 0);
-    __publicField$7(this, "sizedByParent", false);
+    __publicField$l(this, "_overflow", 0);
+    __publicField$l(this, "sizedByParent", false);
   }
   setProperty(key, value) {
     switch (key) {
@@ -3881,13 +2796,6 @@ class LayoutWidgetFlex extends RenderNodeWithMultiChildren {
         {
           if (value !== this._mainAxisSize) {
             this._mainAxisSize = value;
-            if (this._mainAxisSize === MainAxisSize.max) {
-              this.sizedByParent = true;
-              this.markSizedByParentChanged();
-            } else {
-              this.sizedByParent = false;
-              this.markSizedByParentChanged();
-            }
             this.markNeedsLayout();
           }
         }
@@ -3936,8 +2844,6 @@ class LayoutWidgetFlex extends RenderNodeWithMultiChildren {
    * 直接maxSize就完事儿了
    */
   performResize() {
-    assert(this._constraints != null);
-    this.size = this._constraints.biggest;
   }
   _getFlex(child) {
     return child instanceof LayoutWidgetFlexible ? child._flex : 0;
@@ -3991,12 +2897,12 @@ class LayoutWidgetFlex extends RenderNodeWithMultiChildren {
         if (this._crossAxisAlignment === CrossAxisAlignment.stretch) {
           switch (this._direction) {
             case Axis.horizontal:
-              innerConstraints = Constraints.createTight({
+              innerConstraints = Constraints.tightFor({
                 h: constraints.maxHeight
               });
               break;
             case Axis.vertical:
-              innerConstraints = Constraints.createTight({
+              innerConstraints = Constraints.tightFor({
                 w: constraints.maxWidth
               });
               break;
@@ -4022,7 +2928,7 @@ class LayoutWidgetFlex extends RenderNodeWithMultiChildren {
         assert(child.size != null);
         let childSize = child.size;
         allocatedSize += this._getMainSize(childSize);
-        crossSize += max(crossSize, this._getCrossSize(childSize));
+        crossSize = max(crossSize, this._getCrossSize(childSize));
       }
     });
     let freeSpace = max(0, (canFlex ? maxMainSize : 0) - allocatedSize);
@@ -4208,8 +3114,8 @@ class LayoutWidgetFlex extends RenderNodeWithMultiChildren {
 class LayoutWidgetFlexible extends RenderNodeProxy {
   constructor() {
     super(...arguments);
-    __publicField$7(this, "_fit", FlexFit.loose);
-    __publicField$7(this, "_flex", 1);
+    __publicField$l(this, "_fit", FlexFit.loose);
+    __publicField$l(this, "_flex", 1);
   }
   onMount() {
     assert(() => {
@@ -4244,27 +3150,475 @@ class LayoutWidgetFlexible extends RenderNodeProxy {
 class LayoutWidgetExpanded extends LayoutWidgetFlexible {
   constructor() {
     super(...arguments);
-    __publicField$7(this, "_fit", FlexFit.tight);
+    __publicField$l(this, "_fit", FlexFit.tight);
   }
 }
 
-var __defProp$6 = Object.defineProperty;
-var __defNormalProp$6 = (obj, key, value) => key in obj ? __defProp$6(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$6 = (obj, key, value) => __defNormalProp$6(obj, key + "" , value);
+var __defProp$k = Object.defineProperty;
+var __defNormalProp$k = (obj, key, value) => key in obj ? __defProp$k(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$k = (obj, key, value) => __defNormalProp$k(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetColumn extends LayoutWidgetFlex {
   constructor() {
     super(...arguments);
-    __publicField$6(this, "_direction", Axis.vertical);
+    __publicField$k(this, "_direction", Axis.vertical);
   }
 }
 
-var __defProp$5 = Object.defineProperty;
-var __defNormalProp$5 = (obj, key, value) => key in obj ? __defProp$5(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$5 = (obj, key, value) => __defNormalProp$5(obj, key + "" , value);
+var __defProp$j = Object.defineProperty;
+var __defNormalProp$j = (obj, key, value) => key in obj ? __defProp$j(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$j = (obj, key, value) => __defNormalProp$j(obj, typeof key !== "symbol" ? key + "" : key, value);
+class LayoutWidgetConstrainedBox extends RenderNodeWithSingleChild {
+  constructor() {
+    super(...arguments);
+    __publicField$j(this, "_additionalConstrains", null);
+  }
+  performResize() {
+  }
+  performLayout() {
+    assert(this._widgetFactory != null);
+    assert(this._constraints != null);
+    assert(() => {
+      if (!this._additionalConstrains) {
+        throw Error('"constrains" property of LayoutWidgetConstrainedBox must not be null');
+      }
+      return true;
+    });
+    let constraints = this._additionalConstrains.adoptBy(this._constraints);
+    if (isRenderNode(this.child)) {
+      let child = this.child;
+      child.layout(constraints, {
+        parentUsesSize: true,
+        widgetFactory: this._widgetFactory
+      });
+      this.size = child.size;
+      child.offset = {
+        x: 0,
+        y: 0
+      };
+    } else {
+      this.size = constraints.smallest;
+    }
+  }
+  performCommit() {
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    switch (key) {
+      case "constraints":
+        {
+          this._additionalConstrains = value;
+          this.markNeedsLayout();
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$i = Object.defineProperty;
+var __defNormalProp$i = (obj, key, value) => key in obj ? __defProp$i(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$i = (obj, key, value) => __defNormalProp$i(obj, typeof key !== "symbol" ? key + "" : key, value);
+class LayoutWidgetFlexWeb extends RenderNodeWithMultiChildren {
+  constructor() {
+    super(...arguments);
+    __publicField$i(this, "_direction", Axis.vertical);
+    __publicField$i(this, "_mainAxisAlignment", MainAxisAlignment.start);
+    __publicField$i(this, "_mainAxisSize", MainAxisSize.max);
+    __publicField$i(this, "_crossAxisAlignment", CrossAxisAlignment.center);
+    __publicField$i(this, "_horizonDirection", HorizontalDirection.ltr);
+    __publicField$i(this, "_verticalDirection", VerticalDirection.down);
+    __publicField$i(this, "_textBaseline", null);
+    // not support now
+    __publicField$i(this, "_overflow", 0);
+    __publicField$i(this, "sizedByParent", false);
+  }
+  setProperty(key, value) {
+    switch (key) {
+      case "d":
+      case "direction":
+        {
+          if (value !== this._direction) {
+            this._direction = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+      case "maa":
+      case "mainAxisAlignment":
+        {
+          if (value !== this._mainAxisAlignment) {
+            this._mainAxisAlignment = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+      case "mas":
+      case "mainAxisSize":
+        {
+          if (value !== this._mainAxisSize) {
+            this._mainAxisSize = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+      case "caa":
+      case "crossAxisAlignment":
+        {
+          if (value !== this._crossAxisAlignment) {
+            this._crossAxisAlignment = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+      case "hd":
+      case "horizonDirection":
+        {
+          if (value !== this._horizonDirection) {
+            this._horizonDirection = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+      case "vd":
+      case "verticalDirection":
+        {
+          if (value !== this._verticalDirection) {
+            this._verticalDirection = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+      case "tb":
+      case "textBaseline":
+        {
+          if (value !== this._textBaseline) {
+            this._textBaseline = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+    }
+  }
+  /**
+   * sizedByParent == true，即_mainAxisSize == MainAxisSize.max时的布局
+   *
+   * 直接maxSize就完事儿了
+   */
+  performResize() {
+  }
+  _getFlex(child) {
+    return child instanceof LayoutWidgetFlexibleWeb ? child._flex : 0;
+  }
+  _getFit(child) {
+    return child instanceof LayoutWidgetFlexibleWeb ? child._fit : FlexFit.tight;
+  }
+  _getMainSize(size) {
+    return this._direction === Axis.horizontal ? size.w : size.h;
+  }
+  _getCrossSize(size) {
+    return this._direction === Axis.horizontal ? size.h : size.w;
+  }
+  _startIsTopLeft(direction) {
+    switch (direction) {
+      case Axis.horizontal:
+        switch (this._horizonDirection) {
+          case HorizontalDirection.ltr:
+            return true;
+          case HorizontalDirection.rtl:
+            return false;
+          case null:
+            return null;
+        }
+      case Axis.vertical:
+        switch (this._verticalDirection) {
+          case VerticalDirection.down:
+            return true;
+          case VerticalDirection.up:
+            return false;
+          case null:
+            return null;
+        }
+    }
+  }
+  _computeSizes() {
+    const constraints = this._constraints;
+    let totalFlex = 0;
+    const maxMainSize = this._direction === Axis.horizontal ? constraints.maxWidth : constraints.maxHeight;
+    const canFlex = maxMainSize < Number.POSITIVE_INFINITY;
+    let crossSize = 0;
+    let allocatedSize = 0;
+    let lastFlexChild = null;
+    this.visitChildren((child) => {
+      let flex = this._getFlex(child);
+      if (flex > 0) {
+        totalFlex += flex;
+        lastFlexChild = child;
+      } else {
+        let innerConstraints;
+        if (this._crossAxisAlignment === CrossAxisAlignment.stretch) {
+          switch (this._direction) {
+            case Axis.horizontal:
+              if (constraints.maxWidth === Number.POSITIVE_INFINITY) {
+                innerConstraints = new Constraints({
+                  maxHeight: constraints.maxHeight
+                });
+              } else
+                innerConstraints = Constraints.tightFor({
+                  h: constraints.maxHeight
+                });
+              break;
+            case Axis.vertical:
+              if (constraints.maxHeight === Number.POSITIVE_INFINITY) {
+                innerConstraints = new Constraints({
+                  maxWidth: constraints.maxWidth
+                });
+              } else
+                innerConstraints = Constraints.tightFor({
+                  w: constraints.maxWidth
+                });
+              break;
+          }
+        } else {
+          switch (this._direction) {
+            case Axis.horizontal:
+              innerConstraints = new Constraints({
+                maxHeight: constraints.maxHeight
+              });
+              break;
+            case Axis.vertical:
+              innerConstraints = new Constraints({
+                maxWidth: constraints.maxWidth
+              });
+              break;
+          }
+        }
+        child.layout(innerConstraints, {
+          parentUsesSize: true,
+          widgetFactory: this._widgetFactory
+        });
+        assert(child.size != null);
+        let childSize = child.size;
+        allocatedSize += this._getMainSize(childSize);
+        crossSize = max(crossSize, this._getCrossSize(childSize));
+      }
+    });
+    let freeSpace = max(0, (canFlex ? maxMainSize : 0) - allocatedSize);
+    let allocatedFlexSpace = 0;
+    if (totalFlex > 0) {
+      let spacePerFlex = canFlex ? freeSpace / totalFlex : NaN;
+      this.visitChildren((child) => {
+        let flex = this._getFlex(child);
+        if (flex > 0) {
+          let maxChildExtent = canFlex ? child == lastFlexChild ? freeSpace - allocatedFlexSpace : spacePerFlex * flex : Number.POSITIVE_INFINITY;
+          let minChildExtent;
+          switch (this._getFit(child)) {
+            case FlexFit.tight:
+              assert(maxChildExtent < Number.POSITIVE_INFINITY);
+              minChildExtent = maxChildExtent;
+              break;
+            case FlexFit.loose:
+              minChildExtent = 0;
+              break;
+          }
+          let innerConstraints;
+          if (this._crossAxisAlignment === CrossAxisAlignment.stretch) {
+            switch (this._direction) {
+              case Axis.horizontal:
+                innerConstraints = new Constraints({
+                  minWidth: minChildExtent,
+                  maxWidth: maxChildExtent,
+                  minHeight: constraints.maxHeight,
+                  maxHeight: constraints.maxHeight
+                });
+                break;
+              case Axis.vertical:
+                innerConstraints = new Constraints({
+                  minWidth: constraints.maxWidth,
+                  maxWidth: constraints.maxWidth,
+                  minHeight: minChildExtent,
+                  maxHeight: maxChildExtent
+                });
+                break;
+            }
+          } else {
+            switch (this._direction) {
+              case Axis.horizontal:
+                innerConstraints = new Constraints({
+                  minWidth: minChildExtent,
+                  maxWidth: maxChildExtent,
+                  maxHeight: constraints.maxHeight
+                });
+                break;
+              case Axis.vertical:
+                innerConstraints = new Constraints({
+                  maxWidth: constraints.maxWidth,
+                  minHeight: minChildExtent,
+                  maxHeight: maxChildExtent
+                });
+                break;
+            }
+          }
+          child.layout(innerConstraints, {
+            parentUsesSize: true,
+            widgetFactory: this._widgetFactory
+          });
+          assert(child.size != null);
+          const childSize = child.size;
+          const childMainSize = this._getMainSize(childSize);
+          assert(childMainSize <= maxChildExtent);
+          allocatedSize += childMainSize;
+          allocatedFlexSpace += maxChildExtent;
+          crossSize = max(crossSize, this._getCrossSize(childSize));
+        }
+      });
+    }
+    const idealSize = canFlex && this._mainAxisSize == MainAxisSize.max ? maxMainSize : allocatedSize;
+    return {
+      mainSize: idealSize,
+      crossSize,
+      allocatedSize
+    };
+  }
+  performLayout() {
+    assert(this._widgetFactory != null);
+    assert(this._constraints != null);
+    const constraints = this._constraints;
+    let { mainSize: actualSize, crossSize, allocatedSize } = this._computeSizes();
+    switch (this._direction) {
+      case Axis.horizontal:
+        this.size = constraints.constrain({ w: actualSize, h: crossSize });
+        actualSize = this.size.w;
+        crossSize = this.size.h;
+        break;
+      case Axis.vertical:
+        this.size = constraints.constrain({ w: crossSize, h: actualSize });
+        actualSize = this.size.h;
+        crossSize = this.size.w;
+        break;
+    }
+    const actualSizeDelta = actualSize - allocatedSize;
+    this._overflow = max(0, -actualSizeDelta);
+    const remainingSpace = max(0, actualSizeDelta);
+    let leadingSpace;
+    let betweenSpace;
+    const flipMainAxis = !(this._startIsTopLeft(this._direction) ?? true);
+    switch (this._mainAxisAlignment) {
+      case MainAxisAlignment.start:
+        leadingSpace = 0;
+        betweenSpace = 0;
+        break;
+      case MainAxisAlignment.end:
+        leadingSpace = remainingSpace;
+        betweenSpace = 0;
+        break;
+      case MainAxisAlignment.center:
+        leadingSpace = remainingSpace / 2;
+        betweenSpace = 0;
+        break;
+      case MainAxisAlignment.spaceBetween:
+        leadingSpace = 0;
+        betweenSpace = this.childRenderNodeCount > 1 ? remainingSpace / (this.childRenderNodeCount - 1) : 0;
+        break;
+      case MainAxisAlignment.spaceAround:
+        betweenSpace = this.childRenderNodeCount > 0 ? remainingSpace / this.childRenderNodeCount : 0;
+        leadingSpace = betweenSpace / 2;
+        break;
+      case MainAxisAlignment.spaceEvenly:
+        betweenSpace = this.childRenderNodeCount > 0 ? remainingSpace / (this.childRenderNodeCount + 1) : 0;
+        leadingSpace = betweenSpace;
+        break;
+    }
+    let childMainPosition = flipMainAxis ? actualSize - leadingSpace : leadingSpace;
+    this.visitChildren((child) => {
+      assert(child.size != null);
+      let childCrossPosition = 0;
+      switch (this._crossAxisAlignment) {
+        case CrossAxisAlignment.start:
+        case CrossAxisAlignment.end:
+          childCrossPosition = this._startIsTopLeft(flipAxis(this._direction)) === (this._crossAxisAlignment === CrossAxisAlignment.start) ? 0 : crossSize - this._getCrossSize(child.size);
+          break;
+        case CrossAxisAlignment.center:
+          childCrossPosition = (crossSize - this._getCrossSize(child.size)) / 2;
+          break;
+        case CrossAxisAlignment.stretch:
+          childCrossPosition = 0;
+          break;
+        // case CrossAxisAlignment.baseline:
+        //   if (_direction == Axis.horizontal) {
+        //     assert(textBaseline != null);
+        //     final double? distance = child.getDistanceToBaseline(textBaseline!, onlyReal: true);
+        //     if (distance != null) {
+        //       childCrossPosition = maxBaselineDistance - distance;
+        //     } else {
+        //       childCrossPosition = 0.0;
+        //     }
+        //   } else {
+        //     childCrossPosition = 0.0;
+        //   }
+        // break;
+        default:
+          assert(() => {
+            throw Error("Unknown CrossAxisAlignment in Flex performLayout");
+          });
+      }
+      if (flipMainAxis) {
+        childMainPosition -= this._getMainSize(child.size);
+      }
+      switch (this._direction) {
+        case Axis.horizontal:
+          child.offset = { x: childMainPosition, y: childCrossPosition };
+          break;
+        case Axis.vertical:
+          child.offset = { x: childCrossPosition, y: childMainPosition };
+          break;
+      }
+      if (flipMainAxis) {
+        childMainPosition -= betweenSpace;
+      } else {
+        childMainPosition += this._getMainSize(child.size) + betweenSpace;
+      }
+    });
+  }
+  performCommit() {
+  }
+}
+class LayoutWidgetFlexibleWeb extends RenderNodeProxy {
+  constructor() {
+    super(...arguments);
+    __publicField$i(this, "_fit", FlexFit.loose);
+    __publicField$i(this, "_flex", 1);
+  }
+  onMount() {
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    switch (key) {
+      case "flex":
+        {
+          if (value !== this._flex) {
+            this._flex = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+      case "fit":
+        {
+          if (value !== this._fit) {
+            this._fit = value;
+            this.markNeedsLayout();
+          }
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$h = Object.defineProperty;
+var __defNormalProp$h = (obj, key, value) => key in obj ? __defProp$h(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$h = (obj, key, value) => __defNormalProp$h(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetHStack extends RenderNodeWithMultiChildren {
   constructor() {
     super(...arguments);
-    __publicField$5(this, "sizedByParent", true);
+    __publicField$h(this, "sizedByParent", true);
   }
   performResize() {
     assert(this._constraints != null);
@@ -4293,14 +3647,14 @@ class LayoutWidgetHStack extends RenderNodeWithMultiChildren {
   }
 }
 
-var __defProp$4 = Object.defineProperty;
-var __defNormalProp$4 = (obj, key, value) => key in obj ? __defProp$4(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$4 = (obj, key, value) => __defNormalProp$4(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __defProp$g = Object.defineProperty;
+var __defNormalProp$g = (obj, key, value) => key in obj ? __defProp$g(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$g = (obj, key, value) => __defNormalProp$g(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetPadding extends RenderNodeWithSingleChild {
   constructor() {
     super(...arguments);
-    __publicField$4(this, "sizedByParent", false);
-    __publicField$4(this, "_padding", EdgeInsets.zero);
+    __publicField$g(this, "sizedByParent", false);
+    __publicField$g(this, "_padding", EdgeInsets.zero);
   }
   performResize() {
   }
@@ -4347,24 +3701,24 @@ class LayoutWidgetPadding extends RenderNodeWithSingleChild {
   }
 }
 
-var __defProp$3 = Object.defineProperty;
-var __defNormalProp$3 = (obj, key, value) => key in obj ? __defProp$3(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$3 = (obj, key, value) => __defNormalProp$3(obj, key + "" , value);
+var __defProp$f = Object.defineProperty;
+var __defNormalProp$f = (obj, key, value) => key in obj ? __defProp$f(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$f = (obj, key, value) => __defNormalProp$f(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetRow extends LayoutWidgetFlex {
   constructor() {
     super(...arguments);
-    __publicField$3(this, "_direction", Axis.horizontal);
+    __publicField$f(this, "_direction", Axis.horizontal);
   }
 }
 
-var __defProp$2 = Object.defineProperty;
-var __defNormalProp$2 = (obj, key, value) => key in obj ? __defProp$2(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$2 = (obj, key, value) => __defNormalProp$2(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __defProp$e = Object.defineProperty;
+var __defNormalProp$e = (obj, key, value) => key in obj ? __defProp$e(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$e = (obj, key, value) => __defNormalProp$e(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetSizedBox extends RenderNodeWithSingleChild {
   constructor() {
     super(...arguments);
-    __publicField$2(this, "_width", null);
-    __publicField$2(this, "_height", null);
+    __publicField$e(this, "_width", null);
+    __publicField$e(this, "_height", null);
   }
   _generateChildConstraints() {
     assert(this._constraints != null);
@@ -4427,13 +3781,13 @@ class LayoutWidgetSizedBox extends RenderNodeWithSingleChild {
   }
 }
 
-var __defProp$1 = Object.defineProperty;
-var __defNormalProp$1 = (obj, key, value) => key in obj ? __defProp$1(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField$1 = (obj, key, value) => __defNormalProp$1(obj, key + "" , value);
+var __defProp$d = Object.defineProperty;
+var __defNormalProp$d = (obj, key, value) => key in obj ? __defProp$d(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$d = (obj, key, value) => __defNormalProp$d(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetVStack extends RenderNodeWithMultiChildren {
   constructor() {
     super(...arguments);
-    __publicField$1(this, "sizedByParent", true);
+    __publicField$d(this, "sizedByParent", true);
   }
   performResize() {
     assert(this._constraints != null);
@@ -4462,16 +3816,17 @@ class LayoutWidgetVStack extends RenderNodeWithMultiChildren {
   }
 }
 
-var __defProp = Object.defineProperty;
-var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __defProp$c = Object.defineProperty;
+var __defNormalProp$c = (obj, key, value) => key in obj ? __defProp$c(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$c = (obj, key, value) => __defNormalProp$c(obj, typeof key !== "symbol" ? key + "" : key, value);
 class LayoutWidgetZStack extends RenderNodeWithMultiChildren {
   constructor() {
     super(...arguments);
-    __publicField(this, "_align", Alignment.topLeft);
-    __publicField(this, "_fit", StackFit.loose);
+    __publicField$c(this, "_align", Alignment.topLeft);
+    __publicField$c(this, "_fit", StackFit.loose);
   }
   _computeSize(constraints) {
+    console.log("[AsukaUI]", "stack", "computeSize");
     let hasNonPositionedChild = false;
     if (this._childRenderNodeCount === 0) {
       return Size.isFinite(constraints.biggest) ? constraints.biggest : constraints.smallest;
@@ -4516,13 +3871,16 @@ class LayoutWidgetZStack extends RenderNodeWithMultiChildren {
     assert(this.size != null);
     assert(this._widgetFactory != null);
     let childConstraints = new Constraints({});
+    console.log("[AsukaUI]", `child._left=${child._left}, child._right=${child._right}`);
     if (child._left !== null && child._right !== null) {
+      console.log("[AsukaUI]", "stack", "pt0");
       childConstraints = childConstraints.tighten({
         width: this.size.w - child._left - child._right
       });
     } else if (child._width !== null) {
       childConstraints = childConstraints.tighten({ width: child._width });
     }
+    console.log("[AsukaUI]", "stack", "childConstraints1", JSON.stringify(childConstraints));
     if (child._top !== null && child._bottom !== null) {
       childConstraints = childConstraints.tighten({
         height: this.size.h - child._top - child._bottom
@@ -4530,6 +3888,7 @@ class LayoutWidgetZStack extends RenderNodeWithMultiChildren {
     } else if (child._height !== null) {
       childConstraints = childConstraints.tighten({ height: child._height });
     }
+    console.log("[AsukaUI]", "stack", "childConstraints2", JSON.stringify(childConstraints));
     child.layout(childConstraints, {
       parentUsesSize: true,
       widgetFactory: this._widgetFactory
@@ -4562,6 +3921,7 @@ class LayoutWidgetZStack extends RenderNodeWithMultiChildren {
     this.size = this._computeSize(constraints);
     this.visitChildren((child) => {
       if (child instanceof LayoutWidgetPositioned) {
+        console.log("[AsukaUI]", "stack", "child2", child.nodeName);
         assert(child._left === null || child._right === null || child._width === null);
         assert(child._top === null || child._bottom === null || child._height === null);
         this._layoutPositionedChild(child);
@@ -4601,12 +3961,12 @@ class LayoutWidgetZStack extends RenderNodeWithMultiChildren {
 class LayoutWidgetPositioned extends RenderNodeProxy {
   constructor() {
     super(...arguments);
-    __publicField(this, "_left", null);
-    __publicField(this, "_right", null);
-    __publicField(this, "_top", null);
-    __publicField(this, "_bottom", null);
-    __publicField(this, "_width", null);
-    __publicField(this, "_height", null);
+    __publicField$c(this, "_left", null);
+    __publicField$c(this, "_right", null);
+    __publicField$c(this, "_top", null);
+    __publicField$c(this, "_bottom", null);
+    __publicField$c(this, "_width", null);
+    __publicField$c(this, "_height", null);
   }
   setProperty(key, value) {
     super.setProperty(key, value);
@@ -4624,7 +3984,7 @@ class LayoutWidgetPositioned extends RenderNodeProxy {
       case "r":
       case "right":
         {
-          if (value !== this._left) {
+          if (value !== this._right) {
             this._right = value;
             this.markNeedsLayout();
           }
@@ -4693,6 +4053,10 @@ const LayoutManagerFactory = {
         return new LayoutWidgetFlex(null, type);
       case "flexible":
         return new LayoutWidgetFlexible(null, type);
+      case "flex-web":
+        return new LayoutWidgetFlexWeb(null, type);
+      case "flexible-web":
+        return new LayoutWidgetFlexibleWeb(null, type);
       case "expanded":
         return new LayoutWidgetExpanded(null, type);
       // case 'spacer':
@@ -4708,6 +4072,13 @@ const LayoutManagerFactory = {
         return new LayoutWidgetZStack(null, type);
       case "positioned":
         return new LayoutWidgetPositioned(null, type);
+      case "constrained-box":
+      case "constrainedbox":
+      case "constrained":
+        return new LayoutWidgetConstrainedBox(null, type);
+      case "aspect-ratio":
+      case "aspectratio":
+        return new LayoutWidgetAspectRatio(null, type);
       default:
         return null;
     }
@@ -4716,7 +4087,6 @@ const LayoutManagerFactory = {
 
 const { render, effect, memo, createComponent, createElement, createTextNode, insertNode, insert, spread, setProp, mergeProps } = createRenderer({
   createElement(type) {
-    console.log(`[AsukaUI] createElement type=${type}`);
     assert(AsukaUI.instance != null);
     let core = AsukaUI.instance;
     let el = core.createNode(type);
@@ -4735,15 +4105,14 @@ const { render, effect, memo, createComponent, createElement, createTextNode, in
     }
   },
   insertNode(parent, node, anchor) {
-    console.log(`[AsukaUI] insertNode parent=${parent.nodeName} node=${node.nodeName} anchor=${anchor?.nodeName}`);
     parent.mountChild(node, anchor);
   },
   removeNode(parent, node) {
-    console.log(`[AsukaUI] removeNode parent=${parent.nodeName} node=${node.nodeName}`);
     parent.unmountChild(node);
   },
   setProperty(node, name, value) {
-    console.log(`[AsukaUI] setProperty node=${node.nodeName} name=${name} value=${value}`);
+    if (value === void 0)
+      return;
     node.setProperty(name, value);
   },
   isTextNode(node) {
@@ -4769,80 +4138,2298 @@ const { render, effect, memo, createComponent, createElement, createTextNode, in
   }
 });
 
-var MyButton$1 = MyButton = () => {
-  let [changed, setChanged] = createSignal(false);
-  return (() => {
-    var _el$ = createElement("spacer"),
-      _el$2 = createElement("button");
-    insertNode(_el$, _el$2);
-    insertNode(_el$2, createTextNode(`MyButton`));
-    setProp(_el$2, "nc", 255);
-    setProp(_el$2, "pc", 65280);
-    setProp(_el$2, "onClick", () => setChanged(x => !x));
-    effect(_p$ => {
-      var _v$ = px$1(80),
-        _v$2 = changed() ? "changed" : "pressme",
-        _v$3 = px$1(36);
-      _v$ !== _p$.e && (_p$.e = setProp(_el$, "h", _v$, _p$.e));
-      _v$2 !== _p$.t && (_p$.t = setProp(_el$2, "text", _v$2, _p$.t));
-      _v$3 !== _p$.a && (_p$.a = setProp(_el$2, "text_size", _v$3, _p$.a));
-      return _p$;
-    }, {
-      e: undefined,
-      t: undefined,
-      a: undefined
+var __defProp$b = Object.defineProperty;
+var __defNormalProp$b = (obj, key, value) => key in obj ? __defProp$b(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$b = (obj, key, value) => __defNormalProp$b(obj, typeof key !== "symbol" ? key + "" : key, value);
+class PreferSizeManager {
+  constructor(_node) {
+    __publicField$b(this, "_node");
+    __publicField$b(this, "_preferredSize", null);
+    __publicField$b(this, "_defaultSize", null);
+    __publicField$b(this, "_mixedSize", null);
+    this._node = _node;
+  }
+  setDefaultSize(size) {
+    this._defaultSize = size == null ? null : { ...size };
+    let mixedSize = this._getMixedSize();
+    if (!Size.equals(mixedSize, this._mixedSize)) {
+      this._node.markNeedsLayout();
+    }
+    return this;
+  }
+  getDefaultSize() {
+    return this._defaultSize;
+  }
+  _getMixedSize() {
+    return {
+      w: this._preferredSize?.w ?? this._defaultSize?.w ?? 0,
+      // TODO raw: Number.POSITIVE_INFINITY,
+      h: this._preferredSize?.h ?? this._defaultSize?.h ?? 0
+      // TODO raw: Number.POSITIVE_INFINITY,
+    };
+  }
+  /**
+   * **根据已有属性选择最合适的尺寸**
+   *
+   * 请在`performLayout`中调用，本方法会将变化后的结果修改至宿主的`size`
+   */
+  chooseSize() {
+    assert(this._node._constraints != null);
+    assert(Constraints.isValid(this._node._constraints));
+    this._mixedSize = this._getMixedSize();
+    this._node.size = this._node._constraints.constrain(this._mixedSize);
+  }
+  setProperty(key, value) {
+    switch (key) {
+      case "w":
+      case "width":
+        {
+          let val = Number(value);
+          if (!isNaN(val)) {
+            val = max(val, 0);
+            if (this._preferredSize === null || this._preferredSize.w !== val) {
+              if (this._preferredSize === null) {
+                this._preferredSize = { w: null, h: null };
+              }
+              this._preferredSize.w = val;
+              this._node.markNeedsLayout();
+            }
+          }
+        }
+        break;
+      case "h":
+      case "height":
+        {
+          let val = Number(value);
+          if (!isNaN(val)) {
+            val = max(val, 0);
+            if (this._preferredSize === null || this._preferredSize.h !== val) {
+              if (this._preferredSize === null) {
+                this._preferredSize = { w: null, h: null };
+              }
+              this._preferredSize.h = val;
+              this._node.markNeedsLayout();
+            }
+          }
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$a = Object.defineProperty;
+var __defNormalProp$a = (obj, key, value) => key in obj ? __defProp$a(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$a = (obj, key, value) => __defNormalProp$a(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$a = {
+  color: 13369344,
+  line_width: 5
+};
+class NativeWidgetArc extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$a(this, "_widget", null);
+    __publicField$a(this, "_preferredSizeManager", new PreferSizeManager(this));
+    __publicField$a(this, "_props", { ...defaultProps$a });
+    __publicField$a(this, "sizedByParent", false);
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.ARC, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+    assert(Constraints.isValid(this._constraints));
+    this.size = this._constraints.biggest;
+  }
+  performLayout() {
+    this._preferredSizeManager.chooseSize();
+  }
+  setProperty(key, value) {
+    this._preferredSizeManager.setProperty(key, value);
+    switch (key) {
+      case "color":
+        {
+          this._props.color = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.COLOR, value);
+        }
+        break;
+      case "s":
+      case "sa":
+      case "start":
+      case "start_angle":
+        {
+          this._props.start_angle = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.START_ANGLE, value);
+        }
+        break;
+      case "e":
+      case "ea":
+      case "end":
+      case "end_angle":
+        {
+          this._props.end_angle = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.END_ANGLE, value);
+        }
+        break;
+      case "lw":
+      case "line_width":
+        {
+          this._props.line_width = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.LINE_WIDTH, value);
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$9 = Object.defineProperty;
+var __defNormalProp$9 = (obj, key, value) => key in obj ? __defProp$9(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$9 = (obj, key, value) => __defNormalProp$9(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$9 = {
+  text_size: px$1(36)
+};
+class NativeWidgetButton extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$9(this, "_widget", null);
+    __publicField$9(this, "_preferredSizeManager", new PreferSizeManager(this).setDefaultSize(Size.infinite));
+    __publicField$9(this, "_props", { ...defaultProps$9 });
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.BUTTON, {
+        ...this._props,
+        ...position,
+        ...size,
+        click_func: () => {
+          this.dispatchEvent(new AsukaEvent("click", {
+            bubbles: true,
+            cancelable: true
+          }));
+        },
+        longpress_func: () => {
+          this.dispatchEvent(new AsukaEvent("longpress", {
+            bubbles: true,
+            cancelable: true
+          }));
+        }
+      });
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+    assert(Constraints.isValid(this._constraints));
+    this.size = this._constraints.biggest;
+  }
+  performLayout() {
+    this._preferredSizeManager.chooseSize();
+  }
+  _updateDefaultSize() {
+    if (this._props.normal_src) {
+      let { width, height } = hmUI.getImageInfo(this._props.normal_src);
+      this._preferredSizeManager.setDefaultSize({ w: width, h: height });
+    }
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    this._preferredSizeManager.setProperty(key, value);
+    console.log(`set ${key} to ${value}`);
+    switch (key) {
+      case "text":
+        {
+          if (this._props.text !== value) {
+            this._props.text = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this.size,
+                ...this.position,
+                text: value
+              });
+          }
+        }
+        break;
+      case "color":
+        {
+          if (this._props.color !== value) {
+            this._props.color = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this.size,
+                ...this.position,
+                color: value
+              });
+          }
+        }
+        break;
+      case "size":
+      case "ts":
+      case "text_size":
+        {
+          if (this._props.text_size !== value) {
+            this._props.text_size = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this.size,
+                ...this.position,
+                text_size: value
+              });
+          }
+        }
+        break;
+      case "nc":
+      case "ncolor":
+      case "normal_color":
+        {
+          if (this._props.normal_color !== value) {
+            this._props.normal_color = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this.size,
+                ...this.position,
+                normal_color: value
+              });
+          }
+        }
+        break;
+      case "pc":
+      case "pcolor":
+      case "press_color":
+        {
+          if (this._props.press_color !== value) {
+            this._props.press_color = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this.size,
+                ...this.position,
+                press_color: value
+              });
+          }
+        }
+        break;
+      case "r":
+      case "radius":
+        {
+          if (this._props.radius !== value) {
+            this._props.radius = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this.size,
+                ...this.position,
+                radius: value
+              });
+          }
+        }
+        break;
+      case "ns":
+      case "nsrc":
+      case "normal_src":
+        {
+          if (this._props.normal_src !== value) {
+            this._props.normal_src = value;
+            this._updateDefaultSize();
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this.size,
+                ...this.position,
+                normal_src: value
+              });
+          }
+        }
+        break;
+      case "ps":
+      case "psrc":
+      case "press_src":
+        {
+          if (this._props.press_src !== value) {
+            this._props.press_src = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this.size,
+                ...this.position,
+                press_src: value
+              });
+          }
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$8 = Object.defineProperty;
+var __defNormalProp$8 = (obj, key, value) => key in obj ? __defProp$8(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$8 = (obj, key, value) => __defNormalProp$8(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$8 = {};
+class NativeWidgetCanvas extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$8(this, "_widget", null);
+    // _preferredSizeManager = new PreferSizeManager(this);
+    __publicField$8(this, "_props", { ...defaultProps$8 });
+    __publicField$8(this, "sizedByParent", true);
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.CANVAS, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+    assert(Constraints.isValid(this._constraints));
+    this.size = this._constraints.biggest;
+  }
+  performLayout() {
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+  }
+}
+
+var __defProp$7 = Object.defineProperty;
+var __defNormalProp$7 = (obj, key, value) => key in obj ? __defProp$7(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$7 = (obj, key, value) => __defNormalProp$7(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$7 = {
+  color: 16746632
+};
+class NativeWidgetCircle extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$7(this, "_widget", null);
+    __publicField$7(this, "_preferredSizeManager", new PreferSizeManager(this));
+    __publicField$7(this, "_props", { ...defaultProps$7 });
+    __publicField$7(this, "sizedByParent", false);
+  }
+  _fromSizeAndPositionToProp(size, position) {
+    let radius = min(size.h, size.w) / 2;
+    return {
+      radius,
+      center_x: position.x + size.w / 2 - radius,
+      center_y: position.y + size.h / 2 - radius
+    };
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.FILL_RECT, {
+        ...this._props,
+        ...this._fromSizeAndPositionToProp(size, position)
+      });
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...this._fromSizeAndPositionToProp(size, position)
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+    assert(Constraints.isValid(this._constraints));
+    this.size = this._constraints.biggest;
+  }
+  performLayout() {
+    this._preferredSizeManager.chooseSize();
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    this._preferredSizeManager.setProperty(key, value);
+    switch (key) {
+      case "r":
+      case "radius":
+        {
+          this._preferredSizeManager.setDefaultSize({ w: value, h: value });
+        }
+        break;
+      case "color":
+        {
+          this._props.color = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.COLOR, value);
+        }
+        break;
+      case "alpha":
+        {
+          this._props.alpha = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.MORE, {
+              ...this.size,
+              ...this.position,
+              ...this._props
+            });
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$6 = Object.defineProperty;
+var __defNormalProp$6 = (obj, key, value) => key in obj ? __defProp$6(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$6 = (obj, key, value) => __defNormalProp$6(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$6 = {
+  color: 13369344
+};
+class NativeWidgetFillRect extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$6(this, "_widget", null);
+    __publicField$6(this, "_preferredSizeManager", new PreferSizeManager(this));
+    __publicField$6(this, "_props", { ...defaultProps$6 });
+    __publicField$6(this, "sizedByParent", false);
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.FILL_RECT, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+    assert(Constraints.isValid(this._constraints));
+    this.size = this._constraints.biggest;
+  }
+  performLayout() {
+    this._preferredSizeManager.chooseSize();
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    this._preferredSizeManager.setProperty(key, value);
+    switch (key) {
+      case "r":
+      case "radius":
+        {
+          this._props.radius = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.MORE, {
+              ...this.size,
+              ...this.position,
+              ...this._props
+            });
+        }
+        break;
+      case "color":
+        {
+          this._props.color = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.COLOR, value);
+        }
+        break;
+      case "alpha":
+        {
+          this._props.alpha = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.MORE, {
+              ...this.size,
+              ...this.position,
+              ...this._props
+            });
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$5 = Object.defineProperty;
+var __defNormalProp$5 = (obj, key, value) => key in obj ? __defProp$5(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$5 = (obj, key, value) => __defNormalProp$5(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$5 = {};
+class NativeWidgetImage extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$5(this, "_widget", null);
+    __publicField$5(this, "_props", { ...defaultProps$5 });
+    __publicField$5(this, "_preferredSizeManager", new PreferSizeManager(this));
+    __publicField$5(this, "sizedByParent", false);
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.IMG, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+  }
+  performLayout() {
+    this._preferredSizeManager.chooseSize();
+  }
+  _updateDefaultSize() {
+    if (this._props.src) {
+      let { width, height } = hmUI.getImageInfo(this._props.src);
+      this._preferredSizeManager.setDefaultSize({ w: width, h: height });
+    }
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    this._preferredSizeManager.setProperty(key, value);
+    switch (key) {
+      // case 'alpha':
+      //   {
+      //     if (value !== this._props.alpha) {
+      //       this._props.alpha = value;
+      //       if (this._widget)
+      //         this._widget.setProperty(hmUI.prop.MORE, { ...this._props });
+      //     }
+      //   }
+      //   break;
+      case "pos_x":
+        {
+          if (value !== this._props.pos_x) {
+            this._props.pos_x = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.POS_X, value);
+          }
+        }
+        break;
+      case "pos_y":
+        {
+          if (value !== this._props.pos_y) {
+            this._props.pos_y = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.POS_Y, value);
+          }
+        }
+        break;
+      case "angle":
+        {
+          if (value !== this._props.angle) {
+            this._props.angle = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.ANGLE, value);
+          }
+        }
+        break;
+      case "center_x":
+        {
+          if (value !== this._props.center_x) {
+            this._props.center_x = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.CENTER_X, value);
+          }
+        }
+        break;
+      case "center_y":
+        {
+          if (value !== this._props.center_y) {
+            this._props.center_y = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.CENTER_Y, value);
+          }
+        }
+        break;
+      case "alpha":
+        {
+          if (value !== this._props.alpha) {
+            this._props.alpha = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.ALPHA, value);
+          }
+        }
+        break;
+      case "auto_scale":
+        {
+          if (value !== this._props.auto_scale) {
+            this._props.auto_scale = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this._props
+              });
+          }
+        }
+        break;
+      case "auto_scale_obj_fit":
+        {
+          if (value !== this._props.auto_scale_obj_fit) {
+            this._props.auto_scale_obj_fit = value;
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.MORE, {
+                ...this._props
+              });
+          }
+        }
+        break;
+      case "src":
+        {
+          if (value !== this._props.src) {
+            this._props.src = value;
+            this._updateDefaultSize();
+            if (this._widget)
+              this._widget.setProperty(hmUI.prop.SRC, value);
+          }
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$4 = Object.defineProperty;
+var __defNormalProp$4 = (obj, key, value) => key in obj ? __defProp$4(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$4 = (obj, key, value) => __defNormalProp$4(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$4 = {};
+class NativeWidgetPolyline extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$4(this, "_widget", null);
+    __publicField$4(this, "_preferredSizeManager", new PreferSizeManager(this));
+    __publicField$4(this, "_props", { ...defaultProps$4 });
+    __publicField$4(this, "sizedByParent", false);
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.GRADKIENT_POLYLINE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+    assert(Constraints.isValid(this._constraints));
+    this.size = this._constraints.biggest;
+  }
+  performLayout() {
+    this._preferredSizeManager.chooseSize();
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    this._preferredSizeManager.setProperty(key, value);
+    switch (key) {
+      case "color":
+      case "line_color":
+        {
+          this._props.line_color = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.LINE_COLOR, value);
+        }
+        break;
+      case "lw":
+      case "line_width":
+        {
+          this._props.line_width = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.LINE_WIDTH, value);
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$3 = Object.defineProperty;
+var __defNormalProp$3 = (obj, key, value) => key in obj ? __defProp$3(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$3 = (obj, key, value) => __defNormalProp$3(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$3 = {
+  content: "null"
+};
+class NativeWidgetQRCode extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$3(this, "_widget", null);
+    __publicField$3(this, "_preferredSizeManager", new PreferSizeManager(this));
+    __publicField$3(this, "_props", { ...defaultProps$3 });
+    __publicField$3(this, "sizedByParent", false);
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.QRCODE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+    assert(Constraints.isValid(this._constraints));
+    this.size = this._constraints.biggest;
+  }
+  performLayout() {
+    this._preferredSizeManager.chooseSize();
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    this._preferredSizeManager.setProperty(key, value);
+    switch (key) {
+      case "content":
+        {
+          this._props.content = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.MORE, {
+              ...this.position,
+              ...this.size,
+              content: value
+            });
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$2 = Object.defineProperty;
+var __defNormalProp$2 = (obj, key, value) => key in obj ? __defProp$2(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$2 = (obj, key, value) => __defNormalProp$2(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$2 = {
+  color: 13369344
+};
+class NativeWidgetRadioGroup extends RenderWidgetFactoryProvider {
+  constructor() {
+    super(...arguments);
+    __publicField$2(this, "_widget", null);
+    __publicField$2(this, "_props", { ...defaultProps$2 });
+    __publicField$2(this, "_defaultChecked", 0);
+    __publicField$2(this, "_registeredTask", null);
+    __publicField$2(this, "_stateButtonWidget", []);
+  }
+  _registerAfterAsyncTask() {
+    assert(this._attached);
+    assert(this._core != null);
+    if (this._registeredTask !== null) {
+      this._registeredTask = () => {
+        this._registeredTask = null;
+        assert(this._widget != null);
+        if (this._stateButtonWidget.length > 0) {
+          assert(this._defaultChecked < this._stateButtonWidget.length);
+          this._widget.setProperty(hmUI.prop.INIT, this._stateButtonWidget[this._defaultChecked]);
+        }
+      };
+      this._core.addRunAfterAsync(this._registeredTask);
+    }
+  }
+  _initChildWidgetFactory() {
+    this.childWidgetFactory = {
+      createWidget: (widgetType, option) => {
+        assert(this._widget != null);
+        let widget = this._widget.createWidget(widgetType, option);
+        if (widgetType === hmUI.widget.STATE_BUTTON) {
+          this._stateButtonWidget.push(widget);
+        }
+      },
+      deleteWidget: (widget) => {
+        if (widget.getType() === hmUI.widget.STATE_BUTTON) {
+          splice(this._stateButtonWidget, widget);
+        }
+        assert(this._widget != null);
+        this._widget.deleteWidget(widget);
+      }
+    };
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    assert(this._props.select_src != null);
+    assert(this._props.unselect_src != null);
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.FILL_RECT, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+      this._initChildWidgetFactory();
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  setProperty(key, value) {
+    switch (key) {
+      case "select_src":
+        {
+          this._props.select_src = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.MORE, {
+              ...this.size,
+              ...this.position,
+              ...this._props
+            });
+        }
+        break;
+      case "unselect_src":
+        {
+          this._props.unselect_src = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.MORE, {
+              ...this.size,
+              ...this.position,
+              ...this._props
+            });
+        }
+        break;
+    }
+  }
+}
+
+var __defProp$1 = Object.defineProperty;
+var __defNormalProp$1 = (obj, key, value) => key in obj ? __defProp$1(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField$1 = (obj, key, value) => __defNormalProp$1(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps$1 = {
+  color: 13386752
+};
+class NativeWidgetStrokeRect extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField$1(this, "_widget", null);
+    __publicField$1(this, "_preferredSizeManager", new PreferSizeManager(this));
+    __publicField$1(this, "_props", { ...defaultProps$1 });
+    __publicField$1(this, "_alpha", 255);
+    __publicField$1(this, "sizedByParent", false);
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.STROKE_RECT, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+      if (this._alpha !== 255) {
+        this._widget?.setAlpha(this._alpha);
+      }
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+    assert(Constraints.isValid(this._constraints));
+    this.size = this._constraints.biggest;
+  }
+  performLayout() {
+    this._preferredSizeManager.chooseSize();
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    this._preferredSizeManager.setProperty(key, value);
+    switch (key) {
+      case "r":
+      case "radius":
+        {
+          this._props.radius = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.MORE, {
+              ...this.size,
+              ...this.position,
+              ...this._props
+            });
+        }
+        break;
+      case "color":
+        {
+          this._props.color = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.COLOR, value);
+        }
+        break;
+      case "angle":
+        {
+          this._props.angle = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.MORE, {
+              ...this.size,
+              ...this.position,
+              ...this._props
+            });
+        }
+        break;
+      case "lw":
+      case "line_width":
+        {
+          this._props.line_width = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.LINE_WIDTH, value);
+        }
+        break;
+      case "alpha":
+        {
+          if (this._alpha !== value) {
+            this._alpha = value;
+            if (this._widget)
+              this._widget.setAlpha(value);
+          }
+        }
+        break;
+    }
+  }
+}
+
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+const defaultProps = {
+  text: "text",
+  color: 16777215,
+  text_size: Number(px$1(24)),
+  align_h: hmUI.align.CENTER_H,
+  align_v: hmUI.align.CENTER_V
+};
+class NativeWidgetText extends RenderWidget {
+  constructor() {
+    super(...arguments);
+    __publicField(this, "_widget", null);
+    __publicField(this, "_alpha", 255);
+    __publicField(this, "_props", { ...defaultProps });
+    __publicField(this, "sizedByParent", false);
+  }
+  onCommit({ size, position, widgetFactory, initial }) {
+    if (initial) {
+      assert(this._widget === null);
+      this._widget = widgetFactory.createWidget(hmUI.widget.TEXT, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+      if (this._alpha !== 255) {
+        this._widget?.setAlpha(this._alpha);
+      }
+    } else {
+      assert(this._widget != null);
+      this._widget.setProperty(hmUI.prop.MORE, {
+        ...this._props,
+        ...position,
+        ...size
+      });
+    }
+  }
+  onDestroy(widgetFactory) {
+    assert(widgetFactory !== null && this._widget !== null);
+    widgetFactory.deleteWidget(this._widget);
+  }
+  performResize() {
+  }
+  performLayout() {
+    assert(Constraints.isValid(this._constraints));
+    let { width: singleLineWidth, height: singleLineHeight } = hmUI.getTextLayout(this._props.text, {
+      text_size: this._props.text_size,
+      text_width: 0,
+      wrapped: 0
     });
-    return _el$;
-  })();
+    if (this._props.text_style !== void 0 && this._props.text_style === hmUI.text_style.WRAP) {
+      if (singleLineWidth > this._constraints.maxWidth) {
+        let { width, height } = hmUI.getTextLayout(this._props.text, {
+          text_size: this._props.text_size,
+          text_width: this._constraints.maxWidth,
+          wrapped: 1
+        });
+        this.size = this._constraints.constrain({ w: width, h: height });
+      } else {
+        this.size = this._constraints.constrain({
+          w: singleLineWidth,
+          h: singleLineHeight
+        });
+      }
+    } else {
+      this.size = this._constraints.constrain({
+        w: singleLineWidth,
+        h: singleLineHeight
+      });
+    }
+  }
+  setProperty(key, value) {
+    super.setProperty(key, value);
+    switch (key) {
+      case "text":
+        {
+          this._props.text = "" + value;
+          if (this._widget) {
+            this._widget.setProperty(hmUI.prop.TEXT, "" + value);
+          }
+          this.markNeedsLayout();
+        }
+        break;
+      case "color":
+        {
+          this._props.color = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.COLOR, value);
+        }
+        break;
+      case "text_size":
+        {
+          this._props.text_size = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.TEXT_SIZE, value);
+        }
+        break;
+      case "text_style":
+        {
+          this._props.text_style = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.TEXT_STYLE, value);
+        }
+        break;
+      case "align_h":
+        {
+          this._props.align_h = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.ALIGN_H, value);
+        }
+        break;
+      case "align_v":
+        {
+          this._props.align_v = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.ALIGN_V, value);
+        }
+        break;
+      case "line_space":
+        {
+          this._props.line_space = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.LINE_SPACE, value);
+        }
+        break;
+      case "char_space":
+        {
+          this._props.char_space = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.CHAR_SPACE, value);
+        }
+        break;
+      case "font":
+        {
+          this._props.font = value;
+          if (this._widget)
+            this._widget.setProperty(hmUI.prop.FONT, value);
+        }
+        break;
+      case "alpha": {
+        if (value !== this._alpha) {
+          this._alpha = value;
+          if (this._widget) {
+            this._widget?.setAlpha(value);
+          }
+        }
+      }
+    }
+  }
+}
+
+const NativeBindingsFactory = {
+  createNode(type) {
+    switch (type) {
+      case "text":
+        return new NativeWidgetText(null, type);
+      case "fill-rect":
+      case "fill_rect":
+      case "fillrect":
+        return new NativeWidgetFillRect(null, type);
+      case "stroke-rect":
+      case "stroke_rect":
+      case "strokerect":
+      case "stroke":
+        return new NativeWidgetStrokeRect(null, type);
+      case "image":
+      case "img":
+        return new NativeWidgetImage(null, type);
+      case "button":
+        return new NativeWidgetButton(null, type);
+      case "circle":
+        return new NativeWidgetCircle(null, type);
+      case "arc":
+        return new NativeWidgetArc(null, type);
+      case "qrcode":
+        return new NativeWidgetQRCode(null, type);
+      case "polyline":
+        return new NativeWidgetPolyline(null, type);
+      case "canvas":
+        return new NativeWidgetCanvas(null, type);
+      case "radio":
+      case "radio_group":
+      case "radiogroup":
+        return new NativeWidgetRadioGroup(null, type);
+      default:
+        return null;
+    }
+  }
 };
 
-const asuka = new AsukaUI();
+const platform = {
+  getWidgetFactorySize(mount) {
+    if ("setStatusBarVisible" in mount) {
+      let { width, height } = getDeviceInfo();
+      return { w: width, h: height };
+    } else {
+      try {
+        return {
+          w: mount.getProperty(hmUI__default.prop.W),
+          h: mount.getProperty(hmUI__default.prop.H)
+        };
+      } catch (e) {
+        reportError("Get View size failed when create frame.\nMake sure your widgetFatory is valid", e);
+      }
+      throw Error("Get View size failed");
+    }
+  }
+};
+
+var CSSColor = /* @__PURE__ */(CSSColor2 => {
+  CSSColor2["aliceblue"] = "#f0f8ff";
+  CSSColor2["antiquewhite"] = "#faebd7";
+  CSSColor2["aqua"] = "#00ffff";
+  CSSColor2["aquamarine"] = "#7fffd4";
+  CSSColor2["azure"] = "#f0ffff";
+  CSSColor2["beige"] = "#f5f5dc";
+  CSSColor2["bisque"] = "#ffe4c4";
+  CSSColor2["black"] = "#000000";
+  CSSColor2["blanchedalmond"] = "#ffebcd";
+  CSSColor2["blue"] = "#0000ff";
+  CSSColor2["blueviolet"] = "#8a2be2";
+  CSSColor2["brown"] = "#a52a2a";
+  CSSColor2["burlywood"] = "#deb887";
+  CSSColor2["cadetblue"] = "#5f9ea0";
+  CSSColor2["chartreuse"] = "#7fff00";
+  CSSColor2["chocolate"] = "#d2691e";
+  CSSColor2["coral"] = "#ff7f50";
+  CSSColor2["cornflowerblue"] = "#6495ed";
+  CSSColor2["cornsilk"] = "#fff8dc";
+  CSSColor2["crimson"] = "#dc143c";
+  CSSColor2["cyan"] = "#00ffff";
+  CSSColor2["darkblue"] = "#00008b";
+  CSSColor2["darkcyan"] = "#008b8b";
+  CSSColor2["darkgoldenrod"] = "#b8860b";
+  CSSColor2["darkgray"] = "#a9a9a9";
+  CSSColor2["darkgreen"] = "#006400";
+  CSSColor2["darkgrey"] = "#a9a9a9";
+  CSSColor2["darkkhaki"] = "#bdb76b";
+  CSSColor2["darkmagenta"] = "#8b008b";
+  CSSColor2["darkolivegreen"] = "#556b2f";
+  CSSColor2["darkorange"] = "#ff8c00";
+  CSSColor2["darkorchid"] = "#9932cc";
+  CSSColor2["darkred"] = "#8b0000";
+  CSSColor2["darksalmon"] = "#e9967a";
+  CSSColor2["darkseagreen"] = "#8fbc8f";
+  CSSColor2["darkslateblue"] = "#483d8b";
+  CSSColor2["darkslategrey"] = "#2f4f4f";
+  CSSColor2["darkturquoise"] = "#00ced1";
+  CSSColor2["darkviolet"] = "#9400d3";
+  CSSColor2["deeppink"] = "#ff1493";
+  CSSColor2["deepskyblue"] = "#00bfff";
+  CSSColor2["dimgray"] = "#696969";
+  CSSColor2["dimgrey"] = "#696969";
+  CSSColor2["dodgerblue"] = "#1e90ff";
+  CSSColor2["firebrick"] = "#b22222";
+  CSSColor2["floralwhite"] = "#fffaf0";
+  CSSColor2["forestgreen"] = "#228b22";
+  CSSColor2["fuchsia"] = "#ff00ff";
+  CSSColor2["gainsboro"] = "#dcdcdc";
+  CSSColor2["ghostwhite"] = "#f8f8ff";
+  CSSColor2["gold"] = "#ffd700";
+  CSSColor2["goldenrod"] = "#daa520";
+  CSSColor2["gray"] = "#808080";
+  CSSColor2["green"] = "#008000";
+  CSSColor2["greenyellow"] = "#adff2f";
+  CSSColor2["grey"] = "#808080";
+  CSSColor2["honeydew"] = "#f0fff0";
+  CSSColor2["hotpink"] = "#ff69b4";
+  CSSColor2["indianred"] = "#cd5c5c";
+  CSSColor2["indigo"] = "#4b0082";
+  CSSColor2["ivory"] = "#fffff0";
+  CSSColor2["khaki"] = "#f0e68c";
+  CSSColor2["lavender"] = "#e6e6fa";
+  CSSColor2["lavenderblush"] = "#fff0f5";
+  CSSColor2["lawngreen"] = "#7cfc00";
+  CSSColor2["lemonchiffon"] = "#fffacd";
+  CSSColor2["lightblue"] = "#add8e6";
+  CSSColor2["lightcoral"] = "#f08080";
+  CSSColor2["lightcyan"] = "#e0ffff";
+  CSSColor2["lightgoldenrodyellow"] = "#fafad2";
+  CSSColor2["lightgray"] = "#d3d3d3";
+  CSSColor2["lightgreen"] = "#90ee90";
+  CSSColor2["lightgrey"] = "#d3d3d3";
+  CSSColor2["lightpink"] = "#ffb6c1";
+  CSSColor2["lightsalmon"] = "#ffa07a";
+  CSSColor2["lightseagreen"] = "#20b2aa";
+  CSSColor2["lightskyblue"] = "#87cefa";
+  CSSColor2["lightslategrey"] = "#778899";
+  CSSColor2["lightsteelblue"] = "#b0c4de";
+  CSSColor2["lightyellow"] = "#ffffe0";
+  CSSColor2["lime"] = "#00ff00";
+  CSSColor2["limegreen"] = "#32cd32";
+  CSSColor2["linen"] = "#faf0e6";
+  CSSColor2["magenta"] = "#ff00ff";
+  CSSColor2["maroon"] = "#800000";
+  CSSColor2["mediumaquamarine"] = "#66cdaa";
+  CSSColor2["mediumblue"] = "#0000cd";
+  CSSColor2["mediumorchid"] = "#ba55d3";
+  CSSColor2["mediumpurple"] = "#9370db";
+  CSSColor2["mediumseagreen"] = "#3cb371";
+  CSSColor2["mediumslateblue"] = "#7b68ee";
+  CSSColor2["mediumspringgreen"] = "#00fa9a";
+  CSSColor2["mediumturquoise"] = "#48d1cc";
+  CSSColor2["mediumvioletred"] = "#c71585";
+  CSSColor2["midnightblue"] = "#191970";
+  CSSColor2["mintcream"] = "#f5fffa";
+  CSSColor2["mistyrose"] = "#ffe4e1";
+  CSSColor2["moccasin"] = "#ffe4b5";
+  CSSColor2["navajowhite"] = "#ffdead";
+  CSSColor2["navy"] = "#000080";
+  CSSColor2["oldlace"] = "#fdf5e6";
+  CSSColor2["olive"] = "#808000";
+  CSSColor2["olivedrab"] = "#6b8e23";
+  CSSColor2["orange"] = "#ffa500";
+  CSSColor2["orangered"] = "#ff4500";
+  CSSColor2["orchid"] = "#da70d6";
+  CSSColor2["palegoldenrod"] = "#eee8aa";
+  CSSColor2["palegreen"] = "#98fb98";
+  CSSColor2["paleturquoise"] = "#afeeee";
+  CSSColor2["palevioletred"] = "#db7093";
+  CSSColor2["papayawhip"] = "#ffefd5";
+  CSSColor2["peachpuff"] = "#ffdab9";
+  CSSColor2["peru"] = "#cd853f";
+  CSSColor2["pink"] = "#ffc0cb";
+  CSSColor2["plum"] = "#dda0dd";
+  CSSColor2["powderblue"] = "#b0e0e6";
+  CSSColor2["purple"] = "#800080";
+  CSSColor2["rebeccapurple"] = "#663399";
+  CSSColor2["red"] = "#ff0000";
+  CSSColor2["rosybrown"] = "#bc8f8f";
+  CSSColor2["royalblue"] = "#4169e1";
+  CSSColor2["saddlebrown"] = "#8b4513";
+  CSSColor2["salmon"] = "#fa8072";
+  CSSColor2["sandybrown"] = "#f4a460";
+  CSSColor2["seagreen"] = "#2e8b57";
+  CSSColor2["seashell"] = "#fff5ee";
+  CSSColor2["sienna"] = "#a0522d";
+  CSSColor2["silver"] = "#c0c0c0";
+  CSSColor2["skyblue"] = "#87ceeb";
+  CSSColor2["slateblue"] = "#6a5acd";
+  CSSColor2["slategray"] = "#708090";
+  CSSColor2["snow"] = "#fffafa";
+  CSSColor2["springgreen"] = "#00ff7f";
+  CSSColor2["steelblue"] = "#4682b4";
+  CSSColor2["tan"] = "#d2b48c";
+  CSSColor2["teal"] = "#008080";
+  CSSColor2["thistle"] = "#d8bfd8";
+  CSSColor2["tomato"] = "#ff6347";
+  CSSColor2["turquoise"] = "#40e0d0";
+  CSSColor2["violet"] = "#ee82ee";
+  CSSColor2["wheat"] = "#f5deb3";
+  CSSColor2["white"] = "#ffffff";
+  CSSColor2["whitesmoke"] = "#f5f5f5";
+  CSSColor2["yellow"] = "#ffff00";
+  CSSColor2["yellowgreen"] = "#9acd32";
+  return CSSColor2;
+})(CSSColor || {});
+function hslToRgb(h, s, l) {
+  h = h % 360;
+  s = Math.max(0, Math.min(1, s));
+  l = Math.max(0, Math.min(1, l));
+  if (s === 0) {
+    const gray = Math.round(l * 255);
+    return {
+      r: gray,
+      g: gray,
+      b: gray
+    };
+  }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2rgb = (p2, q2, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p2 + (q2 - p2) * 6 * t;
+    if (t < 1 / 2) return q2;
+    if (t < 2 / 3) return p2 + (q2 - p2) * (2 / 3 - t) * 6;
+    return p2;
+  };
+  const r = Math.round(hue2rgb(p, q, h / 360 + 1 / 3) * 255);
+  const g = Math.round(hue2rgb(p, q, h / 360) * 255);
+  const b = Math.round(hue2rgb(p, q, h / 360 - 1 / 3) * 255);
+  return {
+    r,
+    g,
+    b
+  };
+}
+function parseColor(color) {
+  if (color === void 0) return void 0;
+  if (typeof color === "number") {
+    return {
+      color
+    };
+  }
+  if (color in CSSColor) color = CSSColor[color];
+  if (color.startsWith("#") || color.startsWith("0x")) {
+    let _color;
+    if (color.startsWith("#")) {
+      _color = color.slice(1);
+    } else {
+      _color = color.slice(2);
+    }
+    if (_color.length === 6) {
+      return {
+        color: parseInt(_color, 16)
+      };
+    } else if (_color.length === 3) {
+      return {
+        color: Color.rgb(parseInt(_color.slice(0, 2), 16) << 4, parseInt(_color.slice(2, 4), 16) << 4, parseInt(_color.slice(4, 6), 16) << 4)
+      };
+    } else if (_color.length === 8) {
+      return {
+        color: parseInt(_color.slice(0, 6), 16),
+        alpha: parseInt(_color.slice(6, 8), 16)
+      };
+    } else if (_color.length === 4) {
+      return {
+        color: parseInt(_color.slice(0, 3), 16) << 4,
+        alpha: parseInt(_color.slice(3, 4), 16) << 4
+      };
+    }
+  } else if (color.startsWith("rgba(")) {
+    const [r, g, b, a] = color.slice(5, -1).split(",");
+    return {
+      color: Color.rgb(parseInt(r), parseInt(g), parseInt(b)),
+      alpha: Math.min(255, ~~(parseFloat(a) * 255))
+    };
+  } else if (color.startsWith("rgb(")) {
+    const [r, g, b] = color.slice(4, -1).split(",");
+    return {
+      color: Color.rgb(parseInt(r), parseInt(g), parseInt(b))
+    };
+  } else if (color.startsWith("hsla(")) {
+    const [h, s, l, a] = color.slice(5, -1).split(",");
+    const {
+      r,
+      g,
+      b
+    } = hslToRgb(parseInt(h), parseFloat(s), parseFloat(l));
+    return {
+      color: Color.rgb(r, g, b),
+      alpha: Math.min(255, ~~(parseFloat(a) * 255))
+    };
+  } else if (color.startsWith("hsl(")) {
+    const [h, s, l] = color.slice(4, -1).split(",");
+    const {
+      r,
+      g,
+      b
+    } = hslToRgb(parseInt(h), parseFloat(s), parseFloat(l));
+    return {
+      color: Color.rgb(r, g, b)
+    };
+  }
+  console.log(`unknown color ${color}`);
+  return {
+    color: 16777215
+  };
+}
+
+function hexToHSL(hex) {
+  hex = hex.replace(/^#/, "");
+  const bigint = parseInt(hex, 16);
+  const r = bigint >> 16 & 255;
+  const g = bigint >> 8 & 255;
+  const b = bigint & 255;
+  const rNorm = r / 255;
+  const gNorm = g / 255;
+  const bNorm = b / 255;
+  const max = Math.max(rNorm, gNorm, bNorm);
+  const min = Math.min(rNorm, gNorm, bNorm);
+  let h = 0,
+    s = 0,
+    l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case rNorm:
+        h = (gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0);
+        break;
+      case gNorm:
+        h = (bNorm - rNorm) / d + 2;
+        break;
+      case bNorm:
+        h = (rNorm - gNorm) / d + 4;
+        break;
+    }
+    h /= 6;
+  }
+  return {
+    h: h * 360,
+    s,
+    l
+  };
+}
+function hslToHex(h, s, l) {
+  h /= 360;
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  let r, g, b;
+  if (s === 0) {
+    r = g = b = l;
+  } else {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    r = hue2rgb(p, q, h + 1 / 3);
+    g = hue2rgb(p, q, h);
+    b = hue2rgb(p, q, h - 1 / 3);
+  }
+  const toHex = x => {
+    const hex = Math.round(x * 255).toString(16).padStart(2, "0");
+    return hex;
+  };
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+function getShade(baseHex, scale) {
+  const {
+    h,
+    s
+  } = hexToHSL(baseHex);
+  const l = (1e3 - scale) / 1e3;
+  if (l === void 0) throw new Error(`Unsupported scale: ${scale}`);
+  return hslToHex(h, s, l);
+}
+function getColor(str) {
+  if (str.startsWith("[") && str.endsWith("]")) {
+    let s = str.slice(1, -1);
+    if (s.endsWith("px")) return;
+    return s;
+  }
+  const [color, alpha] = str.split("-");
+  if (!(color in CSSColor)) return;
+  return getShade(CSSColor[color], parseInt(alpha));
+}
+function spacingScale(scale) {
+  if (typeof scale === "string") {
+    if (scale.startsWith("[") && scale.endsWith("]")) {
+      scale = scale.slice(1, -1);
+      return parseInt(scale);
+    }
+    scale = parseFloat(scale);
+  }
+  return scale * 4;
+}
+function tw(classNames) {
+  if (Array.isArray(classNames)) classNames = classNames.join(" ");
+  const style = {};
+  const classes = classNames.split(/\s+/);
+  for (const cls of classes) {
+    switch (cls) {
+      // Flexbox
+      case "flex":
+        style.display = "flex";
+        break;
+      case "flex-row":
+        style.flexDirection = "row";
+        break;
+      case "flex-col":
+        style.flexDirection = "column";
+        break;
+      case "items-center":
+        style.alignItems = "center";
+        break;
+      case "items-start":
+        style.alignItems = "flex-start";
+        break;
+      case "items-end":
+        style.alignItems = "flex-end";
+        break;
+      case "justify-center":
+        style.justifyContent = "center";
+        break;
+      case "justify-between":
+        style.justifyContent = "space-between";
+        break;
+      case "justify-around":
+        style.justifyContent = "space-around";
+        break;
+      case "justify-evenly":
+        style.justifyContent = "space-evenly";
+        break;
+      // Font
+      case "font-bold":
+        style.fontWeight = "bold";
+        break;
+      case "font-light":
+        style.fontWeight = "300";
+        break;
+      case "text-sm":
+        style.fontSize = 14;
+        break;
+      case "text-base":
+        style.fontSize = 16;
+        break;
+      case "text-lg":
+        style.fontSize = 18;
+        break;
+      case "text-xl":
+        style.fontSize = 20;
+        break;
+      case "text-2xl":
+        style.fontSize = 24;
+        break;
+      case "text-3xl":
+        style.fontSize = 30;
+        break;
+      case "text-4xl":
+        style.fontSize = 36;
+        break;
+      case "text-5xl":
+        style.fontSize = 48;
+        break;
+      case "text-6xl":
+        style.fontSize = 60;
+        break;
+      default:
+        if (cls.startsWith("p-")) style.padding = spacingScale(cls.replace("p-", "")) ?? 0;
+        if (cls.startsWith("px-")) style.paddingHorizontal = spacingScale(cls.replace("px-", "")) ?? 0;
+        if (cls.startsWith("py-")) style.paddingVertical = spacingScale(cls.replace("py-", "")) ?? 0;
+        if (cls.startsWith("pt-")) style.paddingTop = spacingScale(cls.replace("pt-", "")) ?? 0;
+        if (cls.startsWith("pb-")) style.paddingBottom = spacingScale(cls.replace("pb-", "")) ?? 0;
+        if (cls.startsWith("pl-")) style.paddingLeft = spacingScale(cls.replace("pl-", "")) ?? 0;
+        if (cls.startsWith("pr-")) style.paddingRight = spacingScale(cls.replace("pr-", "")) ?? 0;
+        if (cls.startsWith("m-")) style.margin = spacingScale(cls.replace("m-", "")) ?? 0;
+        if (cls.startsWith("mx-")) style.marginHorizontal = spacingScale(cls.replace("mx-", "")) ?? 0;
+        if (cls.startsWith("my-")) style.marginVertical = spacingScale(cls.replace("my-", "")) ?? 0;
+        if (cls.startsWith("mt-")) style.marginTop = spacingScale(cls.replace("mt-", "")) ?? 0;
+        if (cls.startsWith("mb-")) style.marginBottom = spacingScale(cls.replace("mb-", "")) ?? 0;
+        if (cls.startsWith("ml-")) style.marginLeft = spacingScale(cls.replace("ml-", "")) ?? 0;
+        if (cls.startsWith("mr-")) style.marginRight = spacingScale(cls.replace("mr-", "")) ?? 0;
+        if (cls.startsWith("bg-")) style.backgroundColor = getColor(cls.replace("bg-", ""));
+        if (cls.startsWith("leading-")) style.lineHeight = spacingScale(cls.replace("leading-", "")) ?? 0;
+        if (cls.startsWith("text-")) {
+          let color = getColor(cls.replace("text-", ""));
+          if (color) {
+            style.color = color;
+          } else {
+            const match = cls.match(/text-\[[0-9]+px\]/);
+            if (match && match[1]) {
+              style.fontSize = parseInt(match[1]);
+            }
+          }
+        }
+        if (cls.startsWith("w-")) style.width = spacingScale(cls.replace("w-", "")) ?? void 0;
+        if (cls.startsWith("h-")) style.height = spacingScale(cls.replace("h-", "")) ?? void 0;
+        if (cls.startsWith("rounded-")) {
+          const key = cls.replace("rounded-", "");
+          style.borderRadius = spacingScale(key) ?? 9999;
+        }
+        if (cls === "rounded-full") style.borderRadius = 9999;
+    }
+  }
+  return style;
+}
+
+const DirectionMap = {
+  column: {
+    direction: Axis.vertical,
+    verticalDirection: VerticalDirection.down
+  },
+  row: {
+    direction: Axis.horizontal,
+    horizontalDirection: HorizontalDirection.ltr
+  },
+  "column-reverse": {
+    direction: Axis.vertical,
+    verticalDirection: VerticalDirection.up
+  },
+  "row-reverse": {
+    direction: Axis.horizontal,
+    horizontalDirection: HorizontalDirection.rtl
+  }
+};
+const JustifyContentMap = {
+  "flex-start": MainAxisAlignment.start,
+  "flex-end": MainAxisAlignment.end,
+  center: MainAxisAlignment.center,
+  "space-between": MainAxisAlignment.spaceBetween,
+  "space-around": MainAxisAlignment.spaceAround,
+  "space-evenly": MainAxisAlignment.spaceEvenly
+};
+const AlignItemsMap = {
+  "flex-start": CrossAxisAlignment.start,
+  "flex-end": CrossAxisAlignment.end,
+  center: CrossAxisAlignment.center,
+  baseline: CrossAxisAlignment.baseline,
+  stretch: CrossAxisAlignment.stretch
+};
+function normalizeScale(scale) {
+  if (typeof scale === "string") {
+    return ~~(parseFloat(scale) % px$1(480));
+  }
+  return scale;
+}
+function mapPadding(style) {
+  const edgeInsets = EdgeInsets.zero;
+  if (typeof style.padding !== "undefined") {
+    const padding = normalizeScale(style.padding);
+    edgeInsets._up = padding;
+    edgeInsets._down = padding;
+    edgeInsets._left = padding;
+    edgeInsets._right = padding;
+  }
+  if (typeof style.paddingHorizontal !== "undefined") {
+    const padding = normalizeScale(style.paddingHorizontal);
+    edgeInsets._left = padding;
+    edgeInsets._right = padding;
+  }
+  if (typeof style.paddingVertical !== "undefined") {
+    const padding = normalizeScale(style.paddingVertical);
+    edgeInsets._up = padding;
+    edgeInsets._down = padding;
+  }
+  if (typeof style.paddingTop !== "undefined") {
+    const padding = normalizeScale(style.paddingTop);
+    edgeInsets._up = padding;
+  }
+  if (typeof style.paddingBottom !== "undefined") {
+    const padding = normalizeScale(style.paddingBottom);
+    edgeInsets._down = padding;
+  }
+  if (typeof style.paddingLeft !== "undefined") {
+    const padding = normalizeScale(style.paddingLeft);
+    edgeInsets._left = padding;
+  }
+  if (typeof style.paddingRight !== "undefined") {
+    const padding = normalizeScale(style.paddingRight);
+    edgeInsets._right = padding;
+  }
+  return edgeInsets;
+}
+function mappingMargin(style) {
+  const edgeInsets = EdgeInsets.zero;
+  if (style.margin !== void 0) {
+    const margin = normalizeScale(style.margin);
+    edgeInsets._up = margin;
+    edgeInsets._down = margin;
+    edgeInsets._left = margin;
+    edgeInsets._right = margin;
+  }
+  if (typeof style.marginHorizontal !== "undefined") {
+    const margin = normalizeScale(style.marginHorizontal);
+    edgeInsets._left = margin;
+    edgeInsets._right = margin;
+  }
+  if (typeof style.marginVertical !== "undefined") {
+    const margin = normalizeScale(style.marginVertical);
+    edgeInsets._up = margin;
+    edgeInsets._down = margin;
+  }
+  if (typeof style.marginTop !== "undefined") {
+    const margin = normalizeScale(style.marginTop);
+    edgeInsets._up = margin;
+  }
+  if (typeof style.marginBottom !== "undefined") {
+    const margin = normalizeScale(style.marginBottom);
+    edgeInsets._down = margin;
+  }
+  if (typeof style.marginLeft !== "undefined") {
+    const margin = normalizeScale(style.marginLeft);
+    edgeInsets._left = margin;
+  }
+  if (typeof style.marginRight !== "undefined") {
+    const margin = normalizeScale(style.marginRight);
+    edgeInsets._right = margin;
+  }
+  return edgeInsets;
+}
+function mapAlignSelf(alignSelf, direction) {
+  switch (alignSelf) {
+    case "flex-start":
+      return direction === Axis.horizontal ? {
+        alignment: Alignment.top,
+        widthFactor: 1
+      } : {
+        alignment: Alignment.centerLeft,
+        heightFactor: 1
+      };
+    case "flex-end":
+      return direction === Axis.horizontal ? {
+        alignment: Alignment.bottom,
+        widthFactor: 1
+      } : {
+        alignment: Alignment.centerRight,
+        heightFactor: 1
+      };
+    case "center":
+      return direction === Axis.horizontal ? {
+        alignment: Alignment.center,
+        widthFactor: 1
+      } : {
+        alignment: Alignment.center,
+        heightFactor: 1
+      };
+    default:
+      throw new Error("unknown alignSelf type");
+  }
+}
+function _DecoratedBox(props) {
+  console.log("[AsukaUI] _DecoratedBox func");
+  let {
+    color: bgColor,
+    alpha: bgAlpha
+  } = parseColor(props.backgroundColor) ?? {};
+  let {
+    color: bdColor,
+    alpha: bdAlpha
+  } = parseColor(props.borderColor) ?? {
+    color: 16777215
+  };
+  return (() => {
+    var _el$ = createElement("stack");
+    insert(_el$, (() => {
+      var _c$ = memo(() => props.backgroundColor !== void 0);
+      return () => _c$() && (() => {
+        var _el$2 = createElement("positioned"),
+          _el$3 = createElement("fill-rect");
+        insertNode(_el$2, _el$3);
+        setProp(_el$2, "top", 0);
+        setProp(_el$2, "left", 0);
+        setProp(_el$2, "right", 0);
+        setProp(_el$2, "bottom", 0);
+        setProp(_el$3, "color", bgColor);
+        setProp(_el$3, "alpha", bgAlpha);
+        effect(_$p => setProp(_el$3, "r", props?.borderRadius ?? 0, _$p));
+        return _el$2;
+      })();
+    })(), null);
+    insert(_el$, (() => {
+      var _c$2 = memo(() => !!(props.borderColor !== void 0 || props.borderWidth !== void 0));
+      return () => _c$2() && (() => {
+        var _el$4 = createElement("positioned"),
+          _el$5 = createElement("stroke-rect");
+        insertNode(_el$4, _el$5);
+        setProp(_el$4, "top", 0);
+        setProp(_el$4, "left", 0);
+        setProp(_el$4, "right", 0);
+        setProp(_el$4, "bottom", 0);
+        setProp(_el$5, "color", bdColor);
+        setProp(_el$5, "alpha", bdAlpha);
+        effect(_p$ => {
+          var _v$ = props?.borderRadius ?? 0,
+            _v$2 = props?.borderWidth ?? 3;
+          _v$ !== _p$.e && (_p$.e = setProp(_el$5, "r", _v$, _p$.e));
+          _v$2 !== _p$.t && (_p$.t = setProp(_el$5, "line_width", _v$2, _p$.t));
+          return _p$;
+        }, {
+          e: undefined,
+          t: undefined
+        });
+        return _el$4;
+      })();
+    })(), null);
+    insert(_el$, () => props.children, null);
+    effect(_$p => setProp(_el$, "fit", StackFit.passthrough, _$p));
+    return _el$;
+  })();
+}
+function View(props) {
+  console.log("[AsukaUI]", "View func");
+  if (props.class || props.className) {
+    props = mergeProps(props, {
+      style: tw(props.class || props.className || "")
+    });
+  }
+  let resElement = props.children ?? (() => {
+    console.log("fallback to sizedbox");
+    return (() => {
+      var _el$6 = createElement("sizedbox");
+      setProp(_el$6, "w", 0);
+      setProp(_el$6, "h", 0);
+      return _el$6;
+    })();
+  })();
+  if (props.style == void 0) {
+    return (() => {
+      var _el$7 = createElement("flex-web");
+      insert(_el$7, resElement);
+      effect(_p$ => {
+        var _v$3 = JustifyContentMap["flex-start"],
+          _v$4 = AlignItemsMap["stretch"],
+          _v$5 = MainAxisSize.min;
+        _v$3 !== _p$.e && (_p$.e = setProp(_el$7, "mainAxisAlignment", _v$3, _p$.e));
+        _v$4 !== _p$.t && (_p$.t = setProp(_el$7, "crossAxisAlignment", _v$4, _p$.t));
+        _v$5 !== _p$.a && (_p$.a = setProp(_el$7, "mainAxisSize", _v$5, _p$.a));
+        return _p$;
+      }, {
+        e: undefined,
+        t: undefined,
+        a: undefined
+      });
+      return _el$7;
+    })();
+  }
+  if (props.style?.display === "none") {
+    return null;
+  }
+  const directionObject = DirectionMap[props.style.flexDirection || "column"];
+  if (props.style.gap && Array.isArray(resElement)) {
+    resElement = resElement.map((item, index) => {
+      if (index !== resElement.length - 1) {
+        return [item, (() => {
+          var _el$8 = createElement("space");
+          spread(_el$8, mergeProps(() => directionObject.direction === Axis.horizontal ? {
+            w: props.style.gap
+          } : {
+            h: props.style.gap
+          }), false);
+          return _el$8;
+        })()];
+      }
+      return item;
+    });
+  }
+  resElement = (() => {
+    var _el$9 = createElement("flex-web");
+    spread(_el$9, mergeProps(directionObject, {
+      get mainAxisAlignment() {
+        return JustifyContentMap[props.style.justifyContent || "flex-start"];
+      },
+      get crossAxisAlignment() {
+        return AlignItemsMap[props.style.alignItems || "stretch"];
+      },
+      get mainAxisSize() {
+        return MainAxisSize.min;
+      }
+    }), true);
+    insert(_el$9, resElement);
+    return _el$9;
+  })();
+  resElement = (() => {
+    var _el$0 = createElement("constrained");
+    insert(_el$0, resElement);
+    effect(_$p => setProp(_el$0, "constraints", Constraints.tightFor({
+      w: normalizeScale(props.style.width),
+      h: normalizeScale(props.style.height)
+    }).adoptBy(new Constraints({
+      minWidth: normalizeScale(props.style.minWidth),
+      maxWidth: normalizeScale(props.style.maxWidth),
+      minHeight: normalizeScale(props.style.minHeight),
+      maxHeight: normalizeScale(props.style.maxHeight)
+    })), _$p));
+    return _el$0;
+  })();
+  const padding = mapPadding(props.style ?? {});
+  if (padding._up !== 0 || padding._down !== 0 || padding._left !== 0 || padding._right !== 0) {
+    resElement = (() => {
+      var _el$1 = createElement("padding");
+      setProp(_el$1, "padding", padding);
+      insert(_el$1, resElement);
+      return _el$1;
+    })();
+  }
+  if (props.style.borderWidth !== void 0 || props.style.borderColor !== void 0 || props.style.borderRadius !== void 0 || props.style.backgroundColor !== void 0) {
+    resElement = createComponent(_DecoratedBox, {
+      get borderWidth() {
+        return props.style.borderWidth;
+      },
+      get borderColor() {
+        return props.style.borderColor;
+      },
+      get borderRadius() {
+        return props.style.borderRadius;
+      },
+      get backgroundColor() {
+        return props.style.backgroundColor;
+      },
+      children: resElement
+    });
+  }
+  const margin = mappingMargin(props.style ?? {});
+  if (margin._up !== 0 || margin._down !== 0 || margin._left !== 0 || margin._right !== 0) {
+    resElement = (() => {
+      var _el$10 = createElement("padding");
+      setProp(_el$10, "padding", margin);
+      insert(_el$10, resElement);
+      return _el$10;
+    })();
+  }
+  if (props.style?.alignSelf) {
+    if (props.style.alignSelf === "stretch") {
+      if (directionObject.direction === Axis.horizontal) {
+        resElement = (() => {
+          var _el$11 = createElement("constrained");
+          setProp(_el$11, "constraints", new Constraints({
+            minHeight: Infinity
+          }));
+          insert(_el$11, resElement);
+          return _el$11;
+        })();
+      } else {
+        resElement = (() => {
+          var _el$12 = createElement("constrained");
+          setProp(_el$12, "constraints", new Constraints({
+            minWidth: Infinity
+          }));
+          insert(_el$12, resElement);
+          return _el$12;
+        })();
+      }
+    } else {
+      resElement = (() => {
+        var _el$13 = createElement("align");
+        spread(_el$13, mergeProps(() => mapAlignSelf(props.style.alignSelf, directionObject.direction)), true);
+        insert(_el$13, resElement);
+        return _el$13;
+      })();
+    }
+  }
+  resElement = (() => {
+    var _el$14 = createElement("flexible-web");
+    insert(_el$14, resElement);
+    effect(_$p => setProp(_el$14, "flex", props.style.flex ?? 0, _$p));
+    return _el$14;
+  })();
+  return resElement;
+}
+
+const textAlignMap = {
+  auto: hmUI__default.align.CENTER_H,
+  left: hmUI__default.align.LEFT,
+  right: hmUI__default.align.RIGHT,
+  center: hmUI__default.align.CENTER_H
+};
+function getTextFromItem(item) {
+  if (typeof item === "string") {
+    return item;
+  } else if (typeof item === "number") {
+    return String(item);
+  } else if (item instanceof AsukaNode) {
+    throw new Error("Text Component can't nest another Element. Nested Text Component will be supported in the future.");
+  }
+  return "";
+}
+function getParagraph(children) {
+  let text = "";
+  if (children) {
+    if (Array.isArray(children)) {
+      text = children.map(getTextFromItem).join("");
+    } else {
+      text = getTextFromItem(children);
+    }
+  }
+  return text;
+}
+function transformText(text, textTransform) {
+  switch (textTransform) {
+    case "uppercase":
+      return text.toUpperCase();
+    case "lowercase":
+      return text.toLowerCase();
+    case "capitalize":
+      return text.split(" ").map(word => (word[0]?.toUpperCase() ?? "") + word.slice(1).toLowerCase()).join(" ");
+    default:
+      return text;
+  }
+}
+function Text(props) {
+  if (props.class || props.className) {
+    props = mergeProps(props, {
+      style: tw(props.class || props.className || "")
+    });
+  }
+  let text = getParagraph(props.children);
+  if (props.style?.textTransform) {
+    text = transformText(text, props.style.textTransform);
+  }
+  const {
+    color,
+    alpha
+  } = parseColor(props.style?.color) ?? {};
+  return createComponent(View, {
+    get style() {
+      return props.style;
+    },
+    get children() {
+      var _el$ = createElement("text");
+      setProp(_el$, "text", text);
+      setProp(_el$, "color", color);
+      setProp(_el$, "alpha", alpha);
+      effect(_p$ => {
+        var _v$ = props.style?.fontSize,
+          _v$2 = props.style?.letterSpacing,
+          _v$3 = props.style?.lineHeight && props.style.lineHeight - (props.style.fontSize ?? 24),
+          _v$4 = props.style?.fontFamily,
+          _v$5 = props.style?.textAlign && textAlignMap[props.style.textAlign];
+        _v$ !== _p$.e && (_p$.e = setProp(_el$, "text_size", _v$, _p$.e));
+        _v$2 !== _p$.t && (_p$.t = setProp(_el$, "char_space", _v$2, _p$.t));
+        _v$3 !== _p$.a && (_p$.a = setProp(_el$, "line_space", _v$3, _p$.a));
+        _v$4 !== _p$.o && (_p$.o = setProp(_el$, "font", _v$4, _p$.o));
+        _v$5 !== _p$.i && (_p$.i = setProp(_el$, "align_h", _v$5, _p$.i));
+        return _p$;
+      }, {
+        e: undefined,
+        t: undefined,
+        a: undefined,
+        o: undefined,
+        i: undefined
+      });
+      return _el$;
+    }
+  });
+}
+
+class StyleSheet {
+  static create(style) {
+    return style;
+  }
+}
+
+function normalizeImageSource(source) {
+  if (typeof source === "string") {
+    return {
+      uri: source
+    };
+  }
+  return source;
+}
+function Image(props) {
+  if (props.class || props.className) {
+    props = mergeProps(props, {
+      style: tw(props.class || props.className || "")
+    });
+  }
+  const source = normalizeImageSource(props.source);
+  return createComponent(View, {
+    get style() {
+      return props.style;
+    },
+    get children() {
+      var _el$ = createElement("img");
+      effect(_p$ => {
+        var _v$ = source.uri,
+          _v$2 = props.style?.opacity && ~~(props.style.opacity * 255);
+        _v$ !== _p$.e && (_p$.e = setProp(_el$, "src", _v$, _p$.e));
+        _v$2 !== _p$.t && (_p$.t = setProp(_el$, "alpha", _v$2, _p$.t));
+        return _p$;
+      }, {
+        e: undefined,
+        t: undefined
+      });
+      return _el$;
+    }
+  });
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    borderRadius: 30,
+    backgroundColor: "rgba(38, 38, 38, 0.5)"
+  },
+  textContainer: {
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "flex-start",
+    padding: 0
+  },
+  title: {
+    fontSize: 36,
+    lineHeight: 42
+  },
+  description: {
+    fontSize: 32,
+    lineHeight: 40,
+    color: "rgba(255, 255, 255, 0.6)"
+  }
+});
+const MenuItem = props => {
+  return createComponent(View, {
+    get style() {
+      return styles.container;
+    },
+    get children() {
+      return [createComponent(View, {
+        get style() {
+          return styles.textContainer;
+        },
+        get children() {
+          return [createComponent(Text, {
+            get style() {
+              return styles.title;
+            },
+            get children() {
+              return props.title;
+            }
+          }), createComponent(Text, {
+            get style() {
+              return styles.description;
+            },
+            get children() {
+              return props.description;
+            }
+          })];
+        }
+      }), createComponent(Image, {
+        source: "menu_item_arrow.png"
+      })];
+    }
+  });
+};
+
+const style = StyleSheet.create({
+  container: {
+    borderRadius: 45,
+    backgroundColor: "rgba(136, 136, 136, 0.7)",
+    padding: 15,
+    gap: 10
+  }
+});
+const Menu = () => {
+  return createComponent(View, {
+    get style() {
+      return style.container;
+    },
+    get children() {
+      return [createComponent(MenuItem, {
+        title: "\u63A2\u7D22",
+        description: "\u641C\u7D22\u9644\u8FD1\u5174\u8DA3\u70B9"
+      }), createComponent(MenuItem, {
+        title: "\u6807\u8BB0",
+        description: "\u5730\u56FE\u9009\u70B9\u5BFC\u822A"
+      }), createComponent(MenuItem, {
+        title: "\u8F68\u8FF9",
+        description: "\u7CFB\u7EDF\u8F68\u8FF9\u5BFC\u822A"
+      })];
+    }
+  });
+};
+
+const asuka = new AsukaUI(platform);
 Page({
   build() {
     asuka.registerNodeFactory(NativeBindingsFactory);
     asuka.registerNodeFactory(LayoutManagerFactory);
-    const mainView = asuka.mountView(hmUI);
-    render(() => {
-      return (() => {
-        var _el$ = createElement("stack"),
-          _el$2 = createElement("column"),
-          _el$3 = createElement("text"),
-          _el$4 = createElement("text"),
-          _el$5 = createElement("text"),
-          _el$6 = createElement("text"),
-          _el$7 = createElement("spacer");
-        insertNode(_el$, _el$2);
-        insertNode(_el$2, _el$3);
-        insertNode(_el$2, _el$4);
-        insertNode(_el$2, _el$5);
-        insertNode(_el$2, _el$6);
-        insertNode(_el$2, _el$7);
-        setProp(_el$2, "c", true);
-        setProp(_el$3, "text", "hello world");
-        setProp(_el$3, "text_size", 20);
-        setProp(_el$4, "text", "hello world1");
-        setProp(_el$4, "text_size", 80);
-        setProp(_el$5, "text", "hello world2");
-        setProp(_el$6, "text", "hello world3");
-        insert(_el$2, createComponent(MyButton$1, {}), _el$7);
-        insert(_el$2, createComponent(MyButton$1, {}), _el$7);
-        insert(_el$2, createComponent(MyButton$1, {}), null);
-        effect(_p$ => {
-          var _v$ = Alignment.center,
-            _v$2 = MainAxisAlignment.spaceEvenly,
-            _v$3 = px$1(20);
-          _v$ !== _p$.e && (_p$.e = setProp(_el$, "ali", _v$, _p$.e));
-          _v$2 !== _p$.t && (_p$.t = setProp(_el$2, "mainAxisAlignment", _v$2, _p$.t));
-          _v$3 !== _p$.a && (_p$.a = setProp(_el$7, "h", _v$3, _p$.a));
-          return _p$;
-        }, {
-          e: undefined,
-          t: undefined,
-          a: undefined
-        });
-        return _el$;
-      })();
-    }, mainView);
+    hmUI.createWidget(hmUI.widget.VIEW_CONTAINER, {});
+    hmUI.createWidget(hmUI.widget.IMG, {
+      src: "bg_map.png",
+      x: px$1(0),
+      y: px$1(0),
+      w: px$1(480),
+      h: px$1(480)
+    });
+    const menuView = asuka.mountView(hmUI, {
+      size: {
+        w: px$1(340),
+        h: px$1(420)
+      },
+      offset: {
+        x: px$1(70),
+        y: px$1(60)
+      }
+    });
+    render(Menu, menuView);
     asuka.refreshSync();
   }
 });

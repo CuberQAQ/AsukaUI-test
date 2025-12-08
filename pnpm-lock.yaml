@@ -1,0 +1,16 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+overrides:
+  '@cuberqaq/asuka-ui': link:../../../.local/share/pnpm/global/5/node_modules/@cuberqaq/asuka-ui
+
+importers:
+
+  .:
+    dependencies:
+      '@cuberqaq/asuka-ui':
+        specifier: link:../../../.local/share/pnpm/global/5/node_modules/@cuberqaq/asuka-ui
+        version: link:../../../.local/share/pnpm/global/5/node_modules/@cuberqaq/asuka-ui

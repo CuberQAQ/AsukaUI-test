@@ -3,7 +3,7 @@
     "module": "NodeNext",
     "target": "ESNext",
     "moduleResolution": "NodeNext",
-    "checkJs": true
+    "checkJs": true,
   },
   "exclude": ["node_modules", "**/node_modules/*"],
   "files": ["node_modules/@zeppos/device-types/dist/index.d.ts"]
